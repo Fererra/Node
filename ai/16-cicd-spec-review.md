@@ -283,3 +283,64 @@ WHERE id IN (SELECT id FROM booking
 2. **R3:** will you make the GHCR package public by hand after the first push, and note that one-time step in ADR-0006?
 3. **D1:** should the schema-step limit be an env var with a 60 s default and the test a child process, or should the runner throw and `main.ts` exit?
 4. **D2:** "valid and present → only record it; invalid → drop and rebuild". Is that the rule?
+
+---
+
+## Prompt 4
+
+> My answers:
+>
+> R1: The 503 row in api.md now has three cells.
+> 1 (R2): Subquery form, but without SKIP LOCKED: if all remaining rows were locked by live traffic, the statement would change 0 rows, the loop would end and the journal would record the migration with rows left. Without it the UPDATE waits for them briefly. Written in ADR-0007 and architecture.md.
+> 2 (R3): You're right; GitHub's docs say a linked package inherits access permissions but not visibility. The Dockerfile sets org.opencontainers.image.source; after the first push I make the package public once. ADR-0006 and FR-3 say so, and ADR-0006 lists the first-deploy order (merge PR 1 -> image pushes -> deploy fails -> make public -> create Render DB and service -> add hook secret -> re-run failed jobs).
+> 3 (D1): The runner throws; main.ts logs and exits with code 1. The limit is a runner parameter (60 s in main.ts); on hitting it the runner closes its connection, so PostgreSQL rolls back and releases the lock. The test passes 2 s and expects a rejection.
+> 4 (D2): Yes: valid and missing from the journal -> only recorded; invalid -> dropped concurrently and rebuilt.
+> D3: AC-6 says "up to 5 s per start attempt".
+> D4: AC-11 names the check "check"; other mentions about the ruleset fixed.
+>
+> Smaller points: AC-12 now says 3 batches change rows and a 4th run changes none and ends the loop; the invalid index is made with UPDATE pg_index SET indisvalid = false (Compose superuser). "Test levels" in checks.md says the migration tests create and drop temporary databases on the TEST_DATABASE_URL server (CREATEDB), and the E2E step runs seed with --yes. The DoD "Migrations" section has the backfill and index rules. NFR-1, ADR-0006 and checks.md say the staging URL is passed for one command only and never stored in .env, since npm start migrates.
+>
+> Files updated locally, not committed: specs/04-cicd.md, adr/0006, adr/0007, docs/architecture.md, docs/api.md, standards/checks.md, standards/definition-of-done.md. Re-read the diff and check it against my answers, the code and the course limits. Anything unresolved or contradictory? Do not change any files.
+
+## Answer 4
+
+The docs now agree with each other and with your answers, and the course limits all hold. I found one real problem in how the schema step stops, and one ordering rule in the index runner that should be written down. I didn't change any files; `prettier --check` passes on all seven.
+
+### Real problem: closing the connection doesn't stop the query on the server
+
+ADR-0007 says that when the schema step hits its limit, the runner closes its connection, "PostgreSQL rolls the transaction back and releases the lock". That isn't reliable. While a backend is waiting for a lock or running a statement, PostgreSQL doesn't notice that the client is gone. It only finds out when it next tries to send a result. So the backend outlives the process that started it:
+
+- **While waiting for the advisory lock** (the AC-12 case): `lock_timeout` isn't set yet, so the orphaned backend keeps waiting with no time limit. When the other connection releases the lock, the orphan gets it for a moment. The test's cleanup also fails: `DROP DATABASE` refuses a database that still has a session.
+- **While running a long migration statement**: the orphan keeps its locks until the statement ends. The previous release stays blocked on `booking`, and the next start attempt waits on the schema lock and uses up its own 60 s.
+
+Possible fixes:
+
+- Set `statement_timeout` on the dedicated connection to the time left before the limit. The server then cancels `pg_advisory_lock` and the migration statements itself.
+- Or cancel the query with `pg_cancel_backend(pid)` from a second connection before throwing.
+- Or set `client_connection_check_interval` (PostgreSQL 14+), so the server notices the lost client during a long statement.
+- In the tests, drop the temporary databases with `DROP DATABASE … WITH (FORCE)` in any case.
+
+### Needs writing down: the index lookup runs after the try-lock
+
+While `CREATE INDEX CONCURRENTLY` is still building, the index already exists with `indisvalid = false`. If an instance looked the index up without holding the index lock, it would take another instance's build in progress for a failed one and drop it. The try-lock prevents that only if the lookup happens after the lock is taken. ADR-0007 says "before running a file, the runner looks the index up". It should say "after taking the index lock".
+
+### Smaller points
+
+- **AC-6:** you keep a transaction open from your machine until Render gives up on the deploy, which may be several attempts. Check that Render Postgres doesn't set `idle_in_transaction_session_timeout`. If it does, the transaction could be closed before the deploy fails.
+- **First deploy:** creating the Render service from the image already deploys it once. "Re-run failed jobs" then deploys the same image a second time and checks `/version`. That's harmless.
+- **Re-run and the new secret:** the re-run sees the deploy hook secret you added after the first run. As far as I know, a re-run reads secrets when it runs, not from the original run.
+
+### Checked and consistent
+
+- R1: the `503` row in `api.md` now has three cells.
+- R2: the batch limit is in a subquery with no `SKIP LOCKED`, and the reason is written down. Live traffic only cancels single bookings, so no deadlocks are possible.
+- R3: the package is made public once by hand; the `org.opencontainers.image.source` label and the first-deploy order are in ADR-0006, FR-3 and `checks.md`.
+- D1: the runner throws, the limit is a runner parameter (60 s in `main.ts`, 2 s in the test), and `main.ts` exits with code 1.
+- D2, D3, D4: done.
+- AC-12 batch count, the invalid index made with `UPDATE pg_index`, temporary databases in `checks.md`, the new Definition of Done rules: all done.
+- The staging URL is set for one command only and never stored in `.env`. Node lets a variable already set in the environment win over `.env`, so `--env-file-if-exists=.env` doesn't override it.
+
+### Questions
+
+1. Which fix for the orphaned backend: `statement_timeout` set to the time left, `pg_cancel_backend` from a second connection, or `client_connection_check_interval`? And should the tests use `DROP DATABASE … WITH (FORCE)`?
+2. Can ADR-0007 say the index runner looks the index up only after taking the index lock?
