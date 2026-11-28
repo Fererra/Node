@@ -185,3 +185,101 @@ Answers 1, 2/12, 3, 4, 6, 7, 8, 9, 10, 11 and B4 are all in the diff and agree a
 4. For N4, should the `image` job use `--network host` or `host.docker.internal`, and which local database? Should the Dockerfile set `HOST=0.0.0.0` and take Render's `PORT`?
 5. For open item 3, are data migrations SQL run in a loop until zero rows change, or TS modules?
 6. Should the concurrency group move to the whole workflow for pushes to `main`?
+
+---
+
+## Prompt 3
+
+> My answers:
+>
+> B5: FR-1 now lists "unit tests with coverage thresholds".
+> 1 (N1): Lock first, then lock_timeout. One dedicated connection: pg_advisory_lock (waits; the wait counts toward the 60-second limit), then SET lock_timeout = '5s', then Drizzle's migrator on the same connection.
+> 2 (N2): Old rows get cancelled_at = created_at: the real time was never recorded; created_at is the earliest possible value, comes from the row (so the Clock rule holds, unlike now()) and is the same on every run; documented as a lower bound. To avoid the gap, the backfill ships one release after the code that writes the column. Three PRs: PR 1 infrastructure; PR 2 schema migration + cancel code + index migration; PR 3 data migration. It stays journaled.
+> 3 (N3): Yes. AC-6 uses an open transaction reading booking; the old release keeps serving, stalled up to 5 s.
+> 4 (N4): The image job starts Compose Postgres itself and runs the image with --network host against the local database from .env.example. The Dockerfile sets HOST=0.0.0.0; the port comes from PORT. Local default stays 127.0.0.1.
+> N5: AC-8 says "no staging or prod database URL".
+> N6: The E2E step of make test passes --yes; the command is spelled npm run db:seed -- --yes everywhere.
+> 5: Data migrations are SQL files, one statement with LIMIT $1 (DATA_MIGRATION_BATCH_SIZE, default 500), repeated with one commit per batch until it changes no rows. Index migrations: one CREATE INDEX CONCURRENTLY per file, the file name without its number is the index name; an existing invalid index (pg_index.indisvalid = false) is dropped concurrently and rebuilt. Journals: drizzle.data_migrations and drizzle.index_migrations. The Dockerfile copies migrations/.
+> 6: Workflow-level concurrency per ref, cancel-in-progress only for pull requests. The Goal now says staging is updated to a checked image of the latest commit, not that every push deploys.
+>
+> Smaller points: AC-5 now says I create and cancel bookings through the API before PR 2; batching is checked by an integration test with batch size 2 (AC-12). AC-6: the deploy job goes red after 15 minutes; the redeploy is "Re-run failed jobs".
+>
+> Round 1 open items:
+> 1: closed by N4.
+> 2: The start sequence is in src/app/main.ts, only with STORAGE=postgres; buildApp never migrates. npm run db:migrate runs all three kinds in order and waits, for tests and local use.
+> 3: see answer 5.
+> 4: /ready stays a database ping (ready = can serve requests). If the database is down long enough for Render to restart the instance, the restarts fail the schema step until it's back; nothing could be served anyway, and with a healthy database there is no loop. Written in ADR-0007 Consequences. /ready and /health are not logged.
+> 5: ADR-0006 now cites Render's docs: zero-downtime deploys for all service types unless a persistent disk is attached; free services can't have one. AC-9 checks it with a curl loop during the deploy.
+> 6: AC-1 adds module boundaries, coverage and E2E. New AC-11 (FR-2: gh api output of the ruleset and merge settings). New AC-12 (schema-step limit, invalid index rebuild, batches, separate journals, reruns). NFR-6 is marked as a design statement.
+> 7: AC-10 uses a fresh temporary database created and dropped by the test.
+>
+> Prettier: formatted; the extra cell in the api.md 503 row is removed.
+>
+> Files updated locally, not committed: specs/04-cicd.md, adr/0006, adr/0007, docs/architecture.md, docs/api.md, standards/checks.md. Re-read the diff and check it against my answers, the code and the course limits. Anything unresolved or contradictory? Do not change any files.
+
+## Answer 3
+
+The diff matches nearly all your answers, and none of the course limits are broken: the runner never gets a staging URL, there is no SSH, the image migrates itself on start the same way everywhere, schema, data, index and seed are separate steps, and Render's `/ready` check gates traffic. I found 3 real problems, 4 that need wording or a decision, and a few smaller points. I didn't change any files.
+
+### Real problems
+
+**R1. The extra cell in `api.md` is still there.** The `503` row in the error table still ends with `… exhausted | |` (an empty fourth cell after a three-column header). Prettier accepts it, so the format check passes, but the row is still malformed.
+
+**R2. PostgreSQL has no `UPDATE … LIMIT`.** "One statement with `LIMIT $1`" only works if the limit sits in a subquery, for example:
+
+```sql
+UPDATE booking SET cancelled_at = created_at
+WHERE id IN (SELECT id FROM booking
+             WHERE status = 'CANCELLED' AND cancelled_at IS NULL
+             LIMIT $1 FOR UPDATE SKIP LOCKED)
+```
+
+`ADR-0007` and `architecture.md` should say the limit goes in a subquery. Otherwise the first data migration will be written as invalid SQL.
+
+**R3. "The repository is public, so the package is public" is probably wrong.** As far as I know, a new GHCR container package starts private even when the workflow runs in a public repository. Linking the package to the repository gives the repository's access rules, not its visibility. Please check GitHub's docs, or check after the first push. If I'm right, you have to switch the package to public once in its settings, or Render's first pull fails. `ADR-0006` and FR-3 should mention that one-time step.
+
+### Need wording or a decision
+
+**D1. AC-12 "the schema step exits when it hits its limit (a shorter limit in the test)".** Nothing in the docs makes the limit configurable. An exit can't be observed inside Vitest either, because `process.exit` would kill the test run. One fix: make the limit an env var with a 60 s default, and have the test start a child process and check its exit code. A schema runner that throws, with `main.ts` turning that into the exit, would also work.
+
+**D2. An index that is valid but not in the journal.** The runner rebuilds an invalid index. But if the process dies after `CREATE INDEX CONCURRENTLY` succeeds and before the journal row is written, the next start hits "already exists". The rule should say: valid and present means only record it in the journal, invalid means drop and rebuild.
+
+**D3. AC-6 may stall bookings more than once.** When the new instance exits, Render may start it again before it gives up on the deploy. Each attempt queues an `ALTER` that blocks `booking` for up to 5 s. "Stalled for up to 5 s" holds per attempt, not in total. The Render deploy log will show how many attempts there were, so the AC wording could say "per attempt".
+
+**D4. The AC-11 check name.** The ruleset stores the required check by job name, `check`. "CI / check" is only how the GitHub UI shows it. The `gh api` output will show `"context": "check"`, so AC-11 should name it that way.
+
+### Smaller points
+
+- **AC-12 batch count:** with batch size 2 and 5 rows, the runner runs 4 statements: 2 + 2 + 1 rows, then one that changes 0 rows. "Changes 5 rows in 3 batches" is right, but say whether the empty fourth run counts.
+- **Making an invalid index in the test:** `CREATE INDEX CONCURRENTLY` on a non-unique index rarely fails by itself. The usual tricks are a failing `UNIQUE` concurrent build, or `UPDATE pg_index SET indisvalid = false`. The second needs a superuser, which the Compose user is. It's an implementation choice, but worth knowing now.
+- **Test databases:** the "Test levels" part of `checks.md` still says integration tests run only against `TEST_DATABASE_URL`. AC-10's temporary database (created and dropped by the test, which needs the CREATEDB right) should be added there.
+- **Definition of Done:** two new rules could go under "Migrations" in `standards/definition-of-done.md`, which wasn't changed:
+  - a backfill ships one release after the code that writes the column;
+  - indexes from index migrations are not declared in the Drizzle schema.
+- **Local `npm start` now migrates:** with `STORAGE=postgres` it migrates the dev database on start. That's the point of the change, but it also means a staging URL left in `.env` for seeding would migrate staging from your machine. Passing the URL for one command only, e.g. `$env:DATABASE_URL=…` in PowerShell, avoids that.
+
+### Checked and consistent
+
+- **B5:** FR-1 now lists coverage.
+- **N1:**
+  - The schema step uses one dedicated connection: advisory lock, then `SET lock_timeout`, then Drizzle's migrator.
+  - Drizzle's migrator works on a single `pg.Client`.
+  - The 60 s limit includes the wait for the lock.
+- **N2 and the three PRs:**
+  - Rows cancelled by the PR 1 release during the PR 2 deploy stay NULL until PR 3 sets them to `created_at`, so no row is missed.
+  - Using `created_at` keeps the Clock rule.
+  - AC-5 checks both kinds of rows.
+- **N3, N5, N6:** done.
+- **N4:**
+  - Compose runs on the `image` job's own runner and the image runs with `--network host`, which works on Linux runners.
+  - The Dockerfile sets `HOST=0.0.0.0` and the port comes from `PORT`.
+- **Concurrency:** one workflow-level group per ref, cancelling only PR runs. Pushes to `main` deploy in order, and a waiting run is replaced by a newer one; the Goal wording matches.
+- **"Re-run failed jobs" in AC-6:** it re-runs only `deploy` and reuses the image already in GHCR.
+- **Round 1 items 1–7:** all closed in the docs.
+
+### Questions
+
+1. **R2:** are you OK with the subquery form (`WHERE id IN (SELECT … LIMIT $1 FOR UPDATE SKIP LOCKED)`) written into ADR-0007 and `architecture.md`?
+2. **R3:** will you make the GHCR package public by hand after the first push, and note that one-time step in ADR-0006?
+3. **D1:** should the schema-step limit be an env var with a 60 s default and the test a child process, or should the runner throw and `main.ts` exit?
+4. **D2:** "valid and present → only record it; invalid → drop and rebuild". Is that the rule?
