@@ -22,9 +22,11 @@ A task / PR is done when all items below are true.
 
 ## Migrations
 
-- [ ] A schema migration is backward compatible with the previous release (expand now, contract in a later release).
-- [ ] Data changes are data migrations (batched, idempotent); new indexes are index migrations (`CREATE INDEX CONCURRENTLY`); neither is part of a schema migration.
-- [ ] Seed data is never part of a migration.
+- [ ] A schema migration is backward compatible with the previous release: it may add, but not drop or rename anything the previous release uses (expand now, contract in a later release).
+- [ ] Data and index changes are separate migrations of their own kind, never part of a schema migration.
+- [ ] A backfill ships one release after the code that writes the column.
+- [ ] Indexes created by index migrations are built `CONCURRENTLY` and are not declared in the Drizzle schema; `docs/architecture.md` lists them.
+- [ ] Seed is never part of a migration and never runs on start.
 
 ## Spec and decisions
 
