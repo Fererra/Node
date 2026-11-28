@@ -57,16 +57,22 @@ The server pulls new images itself, so there is no SSH from CI.
 
 Option A: a Render web service that runs `ghcr.io/fererra/node:<sha>`, with Render Postgres in the same workspace.
 
-- CI (on a push to `main`, after `make test`) builds the image with `GIT_SHA`, pushes it to GHCR and calls the deploy hook with the image URL. The hook URL is a GitHub secret.
-- `DATABASE_URL` is set only in Render's environment; the workflow never sees it.
+- CI (on a push to `main`, after `make test`) builds the image with the short `GIT_SHA`, starts PostgreSQL from Docker Compose on its own runner, runs the image with `--network host` against that local database, checks `/ready` and `/version`, then pushes it to GHCR. The Dockerfile sets the `org.opencontainers.image.source` label, so the package is linked to the repository and the workflow's `GITHUB_TOKEN` can push to it.
+- A new GHCR package starts private even in a public repository: it inherits the repository's access permissions, not its visibility ([GitHub: Configuring a package's access control and visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)). After the first push I make it public once in its settings; from then on Render pulls it without a registry credential.
+- First deploy, in order: merge PR 1 -> `image` pushes the package -> `deploy` fails (Render is not set up yet) -> I make the package public -> I create Render Postgres and the web service from that image (this already deploys it once) -> I add the deploy hook secret -> "Re-run failed jobs" deploys the same image again and checks `/version`.
+- The image listens on `0.0.0.0` (set in the Dockerfile) and on the port from `PORT`, which Render sets. Locally the default host stays `127.0.0.1`.
+- CI then calls the deploy hook with the image URL (the hook URL is a GitHub secret) and polls the public `/version` until it shows the new SHA, so a failed deploy turns the job red.
+- The workflow has one concurrency group per ref: on PRs a new push cancels the running run; on `main` runs never cancel each other, so an older commit can't be deployed after a newer one. A run waiting in the queue is replaced by a newer one, so staging goes straight to the latest commit.
+- `DATABASE_URL` is set only in Render's environment; no workflow sees it. Outside Render, I use the external URL only from my machine, for seed, set for that one command and never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to.
 - Render's health check path is `/ready`.
+- Render redeploys every service type with zero downtime unless it has a persistent disk, and free services can't have one ([Render: Deploys](https://render.com/docs/deploys)). AC-9 checks it on staging.
 - Prod is not deployed. It would be a second Render service and a second database (a paid plan or another provider), running the same image with the same start sequence.
 
 ## Consequences
 
 - Good: no SSH and no database credentials in CI; the deploy hook is the only secret.
 - Good: blue-green comes from the platform: a new version that never becomes ready doesn't get traffic, and the old one keeps serving.
-- Good: what passed `make test` is exactly what runs, and `/version` shows which commit it is.
+- Good: the image that CI started and checked (`/ready`, `/version`) is the one that runs on staging, and `/version` shows which commit it is.
 - Bad: the first request after 15 minutes of no traffic takes about a minute; this is expected on staging and documented in the spec.
 - Bad: the database expires 30 days after creation, so it is created on the day of the first deploy. If staging is needed later, a new database is created; migrations run on start and seed is one command, so it takes minutes.
 - Bad: one platform for both app and database; moving the database to Neon (Option B) stays the fallback.
