@@ -344,3 +344,42 @@ While `CREATE INDEX CONCURRENTLY` is still building, the index already exists wi
 
 1. Which fix for the orphaned backend: `statement_timeout` set to the time left, `pg_cancel_backend` from a second connection, or `client_connection_check_interval`? And should the tests use `DROP DATABASE … WITH (FORCE)`?
 2. Can ADR-0007 say the index runner looks the index up only after taking the index lock?
+
+---
+
+## Prompt 5
+
+> My answers:
+>
+> 1: Both pg_cancel_backend and statement_timeout. On hitting the limit the runner cancels its query from a second, short connection (pg_cancel_backend(pid)), then closes its connection and throws. The dedicated connection also has statement_timeout = 60s as a backstop if the process dies before it can cancel, so an orphaned session lives at most 60 s. Not client_connection_check_interval: statement_timeout already bounds that case. Tests drop temporary databases with DROP DATABASE ... WITH (FORCE). AC-12 also checks that the runner's session is gone from pg_stat_activity after it throws. Written in NFR-4, AC-12, ADR-0007, architecture.md and checks.md.
+> 2: Yes. ADR-0007 and architecture.md say the index runner looks the index up only after taking the index lock, and why.
+>
+> Smaller points: AC-6 now starts the session with SET idle_in_transaction_session_timeout = 0, which overrides a server default for that session. ADR-0006 says creating the Render service already deploys once and the re-run deploys the same image again. The re-run reading the new secret I'll confirm during the first deploy.
+>
+> Files updated locally, not committed: specs/04-cicd.md, adr/0006, adr/0007, docs/architecture.md, standards/checks.md. Re-read the diff and check it against my answers, the code and the course limits. Anything unresolved or contradictory? If not, say the spec is ready for implementation. Do not change any files.
+
+## Answer 5
+
+No contradictions are left. The spec is ready for implementation. There's one small wording nit, and I didn't change any files.
+
+**The nit:** ADR-0007 and `architecture.md` fix `statement_timeout = 60s`, while the step's limit is a runner parameter (60 s in `main.ts`, 2 s in AC-12). It's cleaner to say `statement_timeout` is set to the runner's limit. With a fixed 60 s the test still passes, because the cancel is what's being checked there. But with a shorter limit, an orphaned session would outlive it. You can fix this while implementing.
+
+**Checked against your answers and the course limits:**
+
+- **Stopping the schema step:**
+  - The runner cancels its query with `pg_cancel_backend(pid)` from a second connection, then closes its connection and throws. That works whether the backend is waiting for the advisory lock, waiting for a table lock, or running a statement.
+  - If the process dies first, `statement_timeout` limits the orphaned session to one statement of at most 60 s, because a dead client can't send the next one.
+  - The cancel runs as the same database user, so it needs no extra rights.
+  - NFR-4, AC-12 (session gone from `pg_stat_activity`) and `checks.md` (`DROP DATABASE … WITH (FORCE)`) all say this.
+- **Index lookup:** ADR-0007 and the `indexes` row in `architecture.md` both say it happens only after taking the index lock, with the reason.
+- **AC-6:** `SET idle_in_transaction_session_timeout = 0` is a per-session setting, so it overrides any server default for your session.
+- **First deploy:** ADR-0006 says creating the Render service deploys once and the re-run deploys the same image again. You'll confirm that the re-run reads the new secret during that first deploy; nothing in the spec depends on it beyond that run.
+- **Course limits:**
+  - No CI job gets a staging or prod database URL.
+  - No SSH: the deploy is an HTTPS hook whose URL is a secret.
+  - The image migrates itself on start, the same way on staging and prod.
+  - Schema, data and index migrations and seed are separate steps.
+  - Blue-green comes from Render's `/ready` health check.
+- **Formatting:** all seven changed files pass `prettier --check`.
+
+When you commit, the spec change should come before any code (DoD, "Spec and decisions").
