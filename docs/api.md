@@ -4,11 +4,11 @@ Used by `specs/02-working-app.md` and `specs/04-cicd.md`. All bodies are JSON. T
 
 ## System endpoints
 
-| Endpoint       | Status        | Body                                      | Meaning                                                                                             |
-| -------------- | ------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GET /health`  | `200`         | `{ "status": "ok" }`                      | The process is alive. Doesn't touch the database.                                                   |
-| `GET /ready`   | `200` / `503` | `{ "status": "ready" }` / FR-9 error body | `200` only when the database is reachable and schema migrations are applied. Render's health check. |
-| `GET /version` | `200`         | `{ "sha": "<sha>" }`                      | The commit the running image was built from (`GIT_SHA`), or `"unknown"`.                            |
+| Endpoint       | Status        | Body                                      | Meaning                                                                                                                                                          |
+| -------------- | ------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`  | `200`         | `{ "status": "ok" }`                      | The process is alive. Doesn't touch the database.                                                                                                                |
+| `GET /ready`   | `200` / `503` | `{ "status": "ready" }` / FR-9 error body | `200` while the database is reachable. The server listens only after schema migrations, so a ready instance has them applied. Render's health check; not logged. |
+| `GET /version` | `200`         | `{ "sha": "<sha>" }`                      | The commit the running image was built from (`GIT_SHA`), or `"unknown"`.                                                                                         |
 
 System endpoints need no user and are not counted as business endpoints.
 
@@ -45,7 +45,7 @@ Body: `{ "error": { "code", "message", "requestId" } }`.
 | `422`  | `SHOWTIME_STARTED`       | `starts_at <= now` when booking or cancelling a `RESERVED` booking                                                                                                                          |
 | `422`  | `SEAT_NOT_IN_HALL`       | a seat doesn't exist or isn't in the showtime's hall                                                                                                                                        |
 | `422`  | `IDEMPOTENCY_KEY_REUSED` | the key was used by this user with a different request                                                                                                                                      |
-| `503`  | `SERVICE_UNAVAILABLE`    | database unavailable, retries exhausted, or (`/ready` only) schema migrations not applied yet                                                                                               |
+| `503`  | `SERVICE_UNAVAILABLE`    | database unavailable, or retries exhausted                                                                                                                                                  |
 | `500`  | `INTERNAL_ERROR`         | anything else; generic message                                                                                                                                                              |
 
 ## Order of checks
