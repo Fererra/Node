@@ -87,3 +87,101 @@ Some facts about the repo today: there is no Dockerfile, no `/ready` route, and 
 10. **Seed guard (B2):** should `db:seed` refuse to run unless you pass an explicit flag, and should NFR-1 be reworded to "not in CI"?
 11. **SHA and concurrency:** short or full SHA? Should there be `concurrency: deploy` with in-progress runs cancelled?
 12. **AC-9 / NFR-3:** add a real additive schema change, such as a nullable column, or reword AC-9?
+
+---
+
+## Prompt 2
+
+> My answers:
+>
+> 1 (A1): One lock per kind. Schema: blocking pg_advisory_lock within the startup limit. Data and indexes: pg_try_advisory_lock, skip when held. A long index build no longer blocks a new instance's schema step.
+> 2, 12 (A2, B3): New demo migrations, one of each kind and related: schema adds the nullable column booking.cancelled_at (a real expand change for AC-9); data fills it for already cancelled bookings in batches (WHERE status = 'CANCELLED' AND cancelled_at IS NULL, so a rerun does nothing); index creates booking(showtime_id) concurrently. Cancelling writes cancelled_at from then on; the API doesn't show it. The email lower-casing is dropped.
+> 3: lock_timeout = 5s for the schema step, 60-second limit for it. Schema failure or timeout -> the process exits, the deploy fails, the old version serves. Background failures -> logged, server keeps running, retried on the next start.
+> 4 (A4): Schema step first, then listen. The "503 because schema migrations are not applied" case is removed from api.md; /ready is 503 only when the database is unreachable.
+> 5: Two PRs: infrastructure first (merged -> staging live), then the demo migrations. Before merging PR 2, I hold LOCK TABLE booking IN ACCESS EXCLUSIVE MODE from my machine: the schema step hits lock_timeout, exits, the deploy fails, staging /version shows the old SHA; after releasing the lock, a redeploy succeeds.
+> 6 (A3): The index is not declared in the Drizzle schema; architecture.md says index migrations are not managed by drizzle-kit (generate compares with its snapshot, so it won't drop it). Data and indexes get their own runners; lock_timeout is set on the schema runner's connection. ADR-0007 corrected: Drizzle applies all pending migrations of a folder in one transaction.
+> 7: The repository is public, so the GHCR package is public; no credential in Render. permissions: packages: write; fetch-depth: 0 for commitlint.
+> 8 (B1): CI starts the built image against Compose Postgres, checks /ready = 200 and /version = SHA, and only then pushes it.
+> 9: The deploy job polls the public /version until it shows the SHA (up to 15 minutes); no secret, no database access.
+> 10 (B2): db:seed refuses without --yes and prints the target host and database. NFR-1 reworded: no CI job has a database URL; the staging URL is used outside Render only from my machine, for seed.
+> 11: Short SHA (7), also the image tag. concurrency: deploy-staging, cancel-in-progress: false.
+> B4: NFR-6 now says "expected to succeed on prod".
+> B5 was cut off in my copy; please repeat it.
+>
+> Files updated locally, not committed: specs/04-cicd.md, adr/0006, adr/0007, docs/architecture.md, docs/api.md, standards/checks.md. Re-read the diff and check it against my answers and the course limits. Anything unresolved or contradictory? Do not change any files.
+
+## Answer 2
+
+The diff follows your answers on almost every point. Checking it against the code and the course limits, I found 6 new problems, 7 items still open from the first round, and Prettier failing on 3 of the files. I didn't change anything.
+
+**B5, repeated:** FR-1 lists what `make test` runs: format, lint, types, module boundaries, unit, in-memory, integration and E2E tests, build. It leaves out the coverage thresholds, which `standards/checks.md` includes in the CI column. The diff doesn't touch FR-1, so this is still open.
+
+### Matches your answers
+
+Answers 1, 2/12, 3, 4, 6, 7, 8, 9, 10, 11 and B4 are all in the diff and agree across the spec, both ADRs, `architecture.md`, `api.md` and `checks.md`. None of the course limits are broken: the runner never gets a staging URL, there is no SSH, migrations run on start, the three kinds and seed are separate steps, and Render's health check gates traffic.
+
+### New problems
+
+**N1. `lock_timeout = 5s` also cuts short the wait for the schema advisory lock.** `pg_advisory_lock` waits like any other lock, so `lock_timeout` applies to it. The advisory lock is per connection, so it must be held on the connection the migrator uses. If `lock_timeout` is set on that connection, the schema step waits 5 seconds for another instance, not "within the startup limit" (60 s) as ADR-0007, NFR-5 and `architecture.md` say. Two fixes:
+
+- take the lock first, then `SET lock_timeout`;
+- or retry `pg_try_advisory_lock` until the 60 seconds run out.
+
+**N2. The data backfill has no value to fill in, and it can miss rows.**
+
+- Nothing records when old bookings were cancelled: there is no `updated_at`. The docs don't say what to write. Possible choices are `created_at`, `now()`, or a fixed marker.
+- `now()` would break the rule "times come from `Clock`, not from the database" (`architecture.md:128`).
+- During a deploy the old release still cancels bookings and doesn't write `cancelled_at`. If the backfill already ran and was recorded in its journal, those rows stay NULL for good. Either run the data migration on every start (it's idempotent), or accept and document the gap.
+
+**N3. AC-6 with `LOCK TABLE booking IN ACCESS EXCLUSIVE MODE` stops the old release from working.** Every read and write of `booking` hangs while you hold it. `/version` still answers because it doesn't touch the database, but "the old version keeps serving" is only true for `/version`. A weaker lock is enough:
+
+- `ALTER TABLE … ADD COLUMN` needs ACCESS EXCLUSIVE, so any open lock on the table blocks it.
+- `BEGIN; SELECT 1 FROM booking LIMIT 1;` held open is enough to make the ALTER hit `lock_timeout`, and the old release can keep reading and writing.
+- The ALTER waiting in the queue still stalls other `booking` queries for up to 5 s. That stall is exactly what `lock_timeout` is meant to limit.
+
+**N4. The `image` job can't run as written.**
+
+- It runs on a fresh runner, so the Compose Postgres from `check` is gone and has to be started again. The docs don't say which database the image migrates.
+- Inside the container, `localhost:55432` is the container itself. The job needs `--network host` or `--add-host=host.docker.internal:host-gateway`.
+- The app listens on `127.0.0.1` by default (`config.ts:23`), so neither the CI check nor Render can reach it. HOST and PORT (my A6) still aren't mentioned anywhere.
+
+**N5. AC-8 says "no workflow has a database URL", but the `image` job needs the local Compose URL, and `make test` uses the URLs from `.env.example`.** AC-8 should say "no staging or prod database URL", as NFR-1 and `checks.md` already do.
+
+**N6. The `--yes` flag breaks `make test`.** `scripts/test-all.mjs:235` runs `dist/app/cli/seed.js` without `--yes`, so `checks.md` needs to say the E2E step passes the flag. The two docs also spell the command differently: `architecture.md` has `db:seed --yes`, `checks.md` has `npm run db:seed -- --yes`.
+
+### Smaller points
+
+- **AC-5:** `buildSeed` creates no bookings, so before PR 2 staging has no cancelled bookings to backfill. The check should say you make and cancel a booking through the API first. Batching also isn't visible with one or two rows.
+- **AC-6 flow:** when the deploy fails, the `deploy` job polls for the full 15 minutes before it goes red. "A redeploy succeeds" doesn't say how you trigger it: re-running the job or a manual deploy in Render.
+- **Concurrency:**
+  - With `cancel-in-progress: false`, GitHub keeps only one pending run per group. A third push cancels the second one while it waits, so not every push gets deployed. That's fine, but the Goal says every push deploys.
+  - The group sits only on `deploy`. If an older run's `image` job finishes later than a newer one's, the older SHA can deploy last. Putting the group on the whole workflow for pushes to `main` avoids that.
+- **Polling:** 15 minutes is also about how long Render waits for a health check before it fails a deploy, so the job and Render give up at about the same time. That's fine.
+
+### Still open from round 1
+
+1. HOST `0.0.0.0` and Render's `PORT` (A6, and now N4).
+2. Where the start sequence lives (`main.ts`, `start.mjs` or the entrypoint), and whether it's skipped for `STORAGE=memory` and in `buildApp` tests.
+3. The format of data and index migrations (SQL or TS), how the runner splits a data migration into batches, and the `Dockerfile` copying `migrations/`.
+4. `/ready` is now just a database ping. If the database blips, Render can restart the instance, and the restart fails the schema step and exits. The logs from Render's health-check requests also crowd the AC-4 evidence.
+5. Confirming that zero-downtime deploys work on Render's free plan.
+6. AC gaps:
+   - FR-2 settings have no check (no bypass, no force push, merge commits only).
+   - AC-1 still doesn't list a module-boundary failure, a coverage drop or a failing E2E.
+   - Nothing checks the 60-second limit or the rebuild of an invalid index.
+   - "Each kind has its own journal" has no check.
+   - NFR-6 has no AC. Mark it as a design statement if that's intended.
+7. AC-10: the test database is already migrated in global setup, so two parallel schema runs are both no-ops. The test needs a fresh schema or database.
+
+### Formatting
+
+`npx prettier --check` fails on `docs/architecture.md`, `docs/api.md` and `standards/checks.md`, because the edited table rows aren't aligned. In `api.md`, the `503` row also has an extra empty cell (`… exhausted | |`), which is a real table error. Running `npm run format` on these files would fix it, but I didn't run it.
+
+### Questions
+
+1. For N1, should the schema step take the lock first and then set `lock_timeout`, or retry the try-lock for up to 60 s?
+2. For N2, what value goes into `cancelled_at` for old rows? And should the data migration rerun on every start or stay journaled with the gap documented?
+3. For N3, can AC-6 use an open transaction holding ACCESS SHARE (`SELECT … FROM booking`) instead of ACCESS EXCLUSIVE?
+4. For N4, should the `image` job use `--network host` or `host.docker.internal`, and which local database? Should the Dockerfile set `HOST=0.0.0.0` and take Render's `PORT`?
+5. For open item 3, are data migrations SQL run in a loop until zero rows change, or TS modules?
+6. Should the concurrency group move to the whole workflow for pushes to `main`?
