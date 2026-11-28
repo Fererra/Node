@@ -1,6 +1,16 @@
 # API contract
 
-Used by `specs/02-working-app.md`. All bodies are JSON. Times are ISO 8601 in UTC.
+Used by `specs/02-working-app.md` and `specs/04-cicd.md`. All bodies are JSON. Times are ISO 8601 in UTC.
+
+## System endpoints
+
+| Endpoint       | Status        | Body                                      | Meaning                                                                                             |
+| -------------- | ------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GET /health`  | `200`         | `{ "status": "ok" }`                      | The process is alive. Doesn't touch the database.                                                   |
+| `GET /ready`   | `200` / `503` | `{ "status": "ready" }` / FR-9 error body | `200` only when the database is reachable and schema migrations are applied. Render's health check. |
+| `GET /version` | `200`         | `{ "sha": "<sha>" }`                      | The commit the running image was built from (`GIT_SHA`), or `"unknown"`.                            |
+
+System endpoints need no user and are not counted as business endpoints.
 
 ## Users and request IDs
 
@@ -18,7 +28,7 @@ Used by `specs/02-working-app.md`. All bodies are JSON. Times are ISO 8601 in UT
 | `POST /bookings/:id/cancel` | `200`  | Booking                                                                                    |
 | `GET /me/bookings`          | `200`  | `[Booking & { movieTitle, startsAt }]`; cancelled included; by `createdAt` desc, `id` desc |
 
-Booking: `{ id, showtimeId, status, seats: [{ id, row, number }], createdAt }`. A cancelled booking has `seats: []`. `createdAt` comes from `Clock`.
+Booking: `{ id, showtimeId, status, seats: [{ id, row, number }], createdAt }`. Seats are ordered by row and number. A cancelled booking has `seats: []`. `createdAt` comes from `Clock`.
 
 `POST /bookings` body: `{ showtimeId: uuid, seatIds: uuid[] }`, 1–10 unique ids. Header `Idempotency-Key`: 1–255 chars.
 
@@ -35,7 +45,7 @@ Body: `{ "error": { "code", "message", "requestId" } }`.
 | `422`  | `SHOWTIME_STARTED`       | `starts_at <= now` when booking or cancelling a `RESERVED` booking                                                                                                                          |
 | `422`  | `SEAT_NOT_IN_HALL`       | a seat doesn't exist or isn't in the showtime's hall                                                                                                                                        |
 | `422`  | `IDEMPOTENCY_KEY_REUSED` | the key was used by this user with a different request                                                                                                                                      |
-| `503`  | `SERVICE_UNAVAILABLE`    | database unavailable, or retries exhausted                                                                                                                                                  |
+| `503`  | `SERVICE_UNAVAILABLE`    | database unavailable, retries exhausted, or (`/ready` only) schema migrations not applied yet                                                                                               |
 | `500`  | `INTERNAL_ERROR`         | anything else; generic message                                                                                                                                                              |
 
 ## Order of checks
