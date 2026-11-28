@@ -20,24 +20,27 @@ Smoke test: the app starts with in-memory storage and without `DATABASE_URL`; `G
 
 ## CI and CD (from Lab 4)
 
-| Job      | Runs on                           | Steps                                                                                                                     | Needs   |
-| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `check`  | every PR and every push to `main` | `npm ci`, `make test`; on PRs also commitlint on every commit from the base to the head of the PR (merge commits skipped) | —       |
-| `image`  | push to `main` only               | build the Docker image with `GIT_SHA`, push `ghcr.io/fererra/node:<sha>`                                                  | `check` |
-| `deploy` | push to `main` only               | call the Render deploy hook (`RENDER_DEPLOY_HOOK_URL` secret) with the image URL                                          | `image` |
+| Job      | Runs on                           | Steps                                                                                                                                                                                                                                                                    | Needs   |
+| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `check`  | every PR and every push to `main` | `npm ci`, `make test`; on PRs also commitlint on every commit from the base to the head of the PR (merge commits skipped; checkout with `fetch-depth: 0`)                                                                                                                | —       |
+| `image`  | push to `main` only               | build the image with the short `GIT_SHA`; `docker compose up -d --wait postgres`; run the image with `--network host`, `DATABASE_URL` from `.env.example` and `PORT`; check `/ready` = `200` and `/version` = SHA; push `ghcr.io/fererra/node:<sha>` (`packages: write`) | `check` |
+| `deploy` | push to `main` only               | call the Render deploy hook (`RENDER_DEPLOY_HOOK_URL` secret) with the image URL; poll the public `/version` until it is the SHA (up to 15 minutes)                                                                                                                      | `image` |
 
-- `check` is the required status check on `main` (branch protection, no bypass for admins, no force push, merge commits only).
+The workflow has one concurrency group per ref (`${{ github.workflow }}-${{ github.ref }}`), with `cancel-in-progress` only for pull requests: on `main` runs go one after another, so deploys happen in push order.
+
+- `check` is the required status check on `main` (a ruleset: PR required, no bypass list, no force push; the repository allows merge commits only).
 - No job gets a staging or prod database URL, and no job uses SSH (spec 04 NFR-1, NFR-2). Migrations run inside the image on start (ADR-0007).
 - The image is the one that runs on staging; `/version` on staging returns its `<sha>`.
+- The Dockerfile sets the `org.opencontainers.image.source` label, so the package is linked to the repository. A new GHCR package starts private; after the first push it is made public once by hand, so Render pulls it without a credential (ADR-0006).
 
 ## Test levels
 
 - Unit (`test/unit/` only): pure code without I/O. `bookings/domain`, `shared/retry.ts` and `shared/kernel/` are covered completely: 100 % branches and functions per file in the unit-only run (`npm run test:unit`). The coverage `include` of this run lists only these files, so files they import (e.g. `shared/errors.ts`) don't count.
 - In-memory app tests (`src/**/*.test.ts`, `scripts/*.test.mjs`, `test/scenarios/*.test.ts` and `test/app/`, all with `STORAGE=memory`): the HTTP app through `fastify.inject`, each test with a new `buildApp`; unit tests outside the FR-1 scope may stay in `src/` and run here. Coverage of `bookings/application` (≥ 90 % branches in total) comes from this run (`npm run test:coverage`).
-- Integration (`test/scenarios/*.test.ts` and `test/pg/*.pg.test.ts` with `STORAGE=postgres`): against a separate test database (`TEST_DATABASE_URL`), never the development one; one file at a time; the database is migrated once per run and reset and reseeded with `buildSeed(now)` before each test. Migration tests (three kinds, advisory lock) run here too.
+- Integration (`test/scenarios/*.test.ts` and `test/pg/*.pg.test.ts` with `STORAGE=postgres`): against a separate test database (`TEST_DATABASE_URL`), never the development one; one file at a time; the database is migrated once per run and reset and reseeded with `buildSeed(now)` before each test. The migration tests (three kinds, advisory locks; spec 04 AC-10, AC-12) instead create their own temporary databases on the server of `TEST_DATABASE_URL` and always drop them with `DROP DATABASE … WITH (FORCE)`; this needs the `CREATEDB` right, which the Compose superuser has.
 - E2E (`test/e2e/*.e2e.test.ts`): a real server process (built `dist/`, `STORAGE=postgres`, port 3100) on its own database (`E2E_DATABASE_URL`), reset and reseeded once per run. Tests use only `fetch` and import nothing from `src/` or `test/support/` (ESLint `no-restricted-imports`); user ids come from `test/e2e/seed-ids.ts`, because fixed seed UUIDs are part of the seed contract, and a test in `test/app/` checks that they match `src/app/seed.ts`. Tests use different seats; only the full-path test reads `GET /me/bookings`, with its own user; so their order doesn't matter.
 - Test sets per command: `npm test`, `test:coverage` and Stryker exclude `*.pg.test.ts` and `*.e2e.test.ts`; `test:func` runs `test/scenarios/` and `*.pg.test.ts`; `test:e2e` runs only `*.e2e.test.ts`. Stryker uses `vitest.config.ts`, the `npm test` set.
-- Environment: `scripts/test-all.mjs` takes only the database URLs, each from `.env` or, when `.env` or that variable is missing, from `.env.example`, and forces `STORAGE=memory` for the `check` step. The code is built once, by `check`; the E2E step runs the built migrate and seed CLIs directly. For E2E, the server and these CLIs get `DATABASE_URL=$E2E_DATABASE_URL`; the server also gets `PORT=3100` and `STORAGE=postgres`. The run refuses to start if any two of `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` name the same database; missing databases are created by the script. PostgreSQL stays up after the run.
+- Environment: `scripts/test-all.mjs` takes only the database URLs, each from `.env` or, when `.env` or that variable is missing, from `.env.example`, and forces `STORAGE=memory` for the `check` step. The code is built once, by `check`; the E2E step runs the built migrate and seed CLIs directly (seed with `--yes`). For E2E, the server and these CLIs get `DATABASE_URL=$E2E_DATABASE_URL`; the server also gets `PORT=3100` and `STORAGE=postgres`. The run refuses to start if any two of `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` name the same database; missing databases are created by the script. PostgreSQL stays up after the run.
 - Extra rows for size tests come from `test/support/fixtures.ts`, outside `src/`, so dependency-cruiser doesn't check it.
 - Mutation testing: Stryker mutates `bookings/domain`, `bookings/application`, `shared/retry.ts` and `shared/kernel/` and runs the `npm test` set. Reports: `reports/mutation/mutation.html` and `mutation.json`; the report before test fixes is kept as `before.json`. No `// Stryker disable` comments, no `mutator.excludedMutations` and no ignorers in the Stryker config (`ignorePatterns` for generated folders is allowed). Survivors are classified in `docs/mutation.md`. Mutant ids change between runs, so `before.json` and `mutation.json` are compared by file, location and mutator. `reports/` is in `.prettierignore`; `.stryker-tmp/` is in `.gitignore`; both are ignored by ESLint.
 
@@ -49,7 +52,7 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - pre-push: everything that doesn't need a database or Docker.
 - CI: `make test`, the same command as locally, with PostgreSQL from Docker Compose; commitlint on PR commits, because the local `commit-msg` hook can be skipped with `--no-verify`.
 - By hand: `make mutation`, because every mutant reruns the tests and it takes minutes (ADR-0005). The last report is committed.
-- CI is the backstop: branch protection on `main` requires it, with no bypass for admins, so skipping hooks with `--no-verify` doesn't let bad code into `main`.
+- CI is the backstop: the ruleset on `main` requires it, with no bypass list, so skipping hooks with `--no-verify` doesn't let bad code into `main`.
 
 ## Commands
 
@@ -62,8 +65,8 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - `npm run test:coverage` — all other in-memory tests with the `bookings/application` threshold
 - `npm run test:func` — tests against the PostgreSQL test database
 - `npm run test:e2e` — E2E tests against a running server
-- `npm run db:migrate` — all three kinds of migrations against `DATABASE_URL`, one after another (for local use and tests; on staging the image runs them on start)
-- `npm run db:seed` — load `buildSeed(now)` into the database in `DATABASE_URL`; on staging run by hand from my machine
+- `npm run db:migrate` — apply schema, data and index migrations to the database in `DATABASE_URL`, in that order, and wait for them (tests and local use; the image migrates itself on start)
+- `npm run db:seed -- --yes` — load `buildSeed(now)` into the database in `DATABASE_URL` (prints the host and database; refuses without `--yes`); the E2E step of `make test` passes `--yes`; on staging run by hand from my machine with the URL set for that one command (`$env:DATABASE_URL = "…"; npm run db:seed -- --yes; Remove-Item Env:DATABASE_URL`), never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to
 - `docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .` — build the image locally
 - `npm run format` — writes formatting fixes; for manual use only, never in hooks or CI
 
@@ -75,5 +78,5 @@ The `Makefile` only calls npm scripts, so everything also works without `make`.
 - CI: GitHub Actions; `check` on every PR and push to `main`, `image` and `deploy` on push to `main`; `node-version-file: .nvmrc` (`engines` matches it, e.g. `.nvmrc` = `26`, `engines` = `>=26 <27`)
 - Coverage: Vitest V8 provider
 - Mutation testing: Stryker with the Vitest runner and the TypeScript checker
-- Image registry: GitHub Container Registry (GHCR)
+- Image registry: GitHub Container Registry (GHCR), public package linked to the repository
 - Staging: Render web service from the GHCR image, Render Postgres, health check `/ready` (ADR-0006)
