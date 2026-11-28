@@ -4,7 +4,7 @@ A task / PR is done when all items below are true.
 
 ## Checks
 
-- [ ] CI passes on the PR (runs `make test`, see `standards/checks.md`).
+- [ ] CI passes on the PR (runs `make test` and commitlint, see `standards/checks.md`).
 - [ ] `npm run check` passes locally.
 
 ## Module boundaries
@@ -20,6 +20,12 @@ A task / PR is done when all items below are true.
 - [ ] Flows that don't touch the database (e.g. `/health`, `/version`) are covered by smoke and unit tests.
 - [ ] A bug fix comes with a test that fails without the fix.
 
+## Migrations
+
+- [ ] A schema migration is backward compatible with the previous release (expand now, contract in a later release).
+- [ ] Data changes are data migrations (batched, idempotent); new indexes are index migrations (`CREATE INDEX CONCURRENTLY`); neither is part of a schema migration.
+- [ ] Seed data is never part of a migration.
+
 ## Spec and decisions
 
 - [ ] Every acceptance criterion of the spec is checked, and the check is described in the spec next to the AC.
@@ -28,5 +34,5 @@ A task / PR is done when all items below are true.
 
 ## Repository
 
-- [ ] Commit messages follow Conventional Commits (enforced by `commitlint` in the `commit-msg` hook).
+- [ ] Commit messages follow Conventional Commits (enforced by `commitlint` in the `commit-msg` hook and in CI).
 - [ ] No build output, `node_modules`, `.env` or PDF exports in the repo.
