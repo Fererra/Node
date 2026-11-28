@@ -4,7 +4,7 @@
 | ---------------------------------------- | ---------------------------------------------------------------------------------- | ------------ | ---------- | -------- | ---------------- | ------------------------- |
 | format (code and Markdown)               | `prettier --check`                                                                 | staged files |            |          | ✓                |                           |
 | lint                                     | ESLint + typescript-eslint, `--max-warnings 0`; no `try` in `http`, `application`  | staged files |            |          | ✓                |                           |
-| commit message                           | commitlint, `@commitlint/config-conventional`                                      |              | ✓          |          |                  |                           |
+| commit message                           | commitlint, `@commitlint/config-conventional`                                      |              | ✓          |          | ✓ (PR commits)   |                           |
 | types                                    | `tsc --noEmit` (strict)                                                            |              |            | ✓        | ✓                |                           |
 | module boundaries                        | dependency-cruiser, rules from `docs/architecture.md#rules`                        |              |            | ✓        | ✓                |                           |
 | unit, smoke and in-memory app tests      | Vitest + `fastify.inject`, `STORAGE=memory`                                        |              |            | ✓        | ✓                |                           |
@@ -18,11 +18,23 @@ Every hook and target blocks on failure (non-zero exit). Hooks and CI check and 
 
 Smoke test: the app starts with in-memory storage and without `DATABASE_URL`; `GET /health` returns `200 { "status": "ok" }`.
 
+## CI and CD (from Lab 4)
+
+| Job      | Runs on                           | Steps                                                                                                                     | Needs   |
+| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `check`  | every PR and every push to `main` | `npm ci`, `make test`; on PRs also commitlint on every commit from the base to the head of the PR (merge commits skipped) | —       |
+| `image`  | push to `main` only               | build the Docker image with `GIT_SHA`, push `ghcr.io/fererra/node:<sha>`                                                  | `check` |
+| `deploy` | push to `main` only               | call the Render deploy hook (`RENDER_DEPLOY_HOOK_URL` secret) with the image URL                                          | `image` |
+
+- `check` is the required status check on `main` (branch protection, no bypass for admins, no force push, merge commits only).
+- No job gets a staging or prod database URL, and no job uses SSH (spec 04 NFR-1, NFR-2). Migrations run inside the image on start (ADR-0007).
+- The image is the one that runs on staging; `/version` on staging returns its `<sha>`.
+
 ## Test levels
 
 - Unit (`test/unit/` only): pure code without I/O. `bookings/domain`, `shared/retry.ts` and `shared/kernel/` are covered completely: 100 % branches and functions per file in the unit-only run (`npm run test:unit`). The coverage `include` of this run lists only these files, so files they import (e.g. `shared/errors.ts`) don't count.
 - In-memory app tests (`src/**/*.test.ts`, `scripts/*.test.mjs`, `test/scenarios/*.test.ts` and `test/app/`, all with `STORAGE=memory`): the HTTP app through `fastify.inject`, each test with a new `buildApp`; unit tests outside the FR-1 scope may stay in `src/` and run here. Coverage of `bookings/application` (≥ 90 % branches in total) comes from this run (`npm run test:coverage`).
-- Integration (`test/scenarios/*.test.ts` and `test/pg/*.pg.test.ts` with `STORAGE=postgres`): against a separate test database (`TEST_DATABASE_URL`), never the development one; one file at a time; the database is migrated once per run and reset and reseeded with `buildSeed(now)` before each test.
+- Integration (`test/scenarios/*.test.ts` and `test/pg/*.pg.test.ts` with `STORAGE=postgres`): against a separate test database (`TEST_DATABASE_URL`), never the development one; one file at a time; the database is migrated once per run and reset and reseeded with `buildSeed(now)` before each test. Migration tests (three kinds, advisory lock) run here too.
 - E2E (`test/e2e/*.e2e.test.ts`): a real server process (built `dist/`, `STORAGE=postgres`, port 3100) on its own database (`E2E_DATABASE_URL`), reset and reseeded once per run. Tests use only `fetch` and import nothing from `src/` or `test/support/` (ESLint `no-restricted-imports`); user ids come from `test/e2e/seed-ids.ts`, because fixed seed UUIDs are part of the seed contract, and a test in `test/app/` checks that they match `src/app/seed.ts`. Tests use different seats; only the full-path test reads `GET /me/bookings`, with its own user; so their order doesn't matter.
 - Test sets per command: `npm test`, `test:coverage` and Stryker exclude `*.pg.test.ts` and `*.e2e.test.ts`; `test:func` runs `test/scenarios/` and `*.pg.test.ts`; `test:e2e` runs only `*.e2e.test.ts`. Stryker uses `vitest.config.ts`, the `npm test` set.
 - Environment: `scripts/test-all.mjs` takes only the database URLs, each from `.env` or, when `.env` or that variable is missing, from `.env.example`, and forces `STORAGE=memory` for the `check` step. The code is built once, by `check`; the E2E step runs the built migrate and seed CLIs directly. For E2E, the server and these CLIs get `DATABASE_URL=$E2E_DATABASE_URL`; the server also gets `PORT=3100` and `STORAGE=postgres`. The run refuses to start if any two of `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` name the same database; missing databases are created by the script. PostgreSQL stays up after the run.
@@ -35,7 +47,7 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 
 - pre-commit: fast checks on staged files only (lint-staged). It should take a few seconds.
 - pre-push: everything that doesn't need a database or Docker.
-- CI: `make test`, the same command as locally, with PostgreSQL from Docker Compose.
+- CI: `make test`, the same command as locally, with PostgreSQL from Docker Compose; commitlint on PR commits, because the local `commit-msg` hook can be skipped with `--no-verify`.
 - By hand: `make mutation`, because every mutant reruns the tests and it takes minutes (ADR-0005). The last report is committed.
 - CI is the backstop: branch protection on `main` requires it, with no bypass for admins, so skipping hooks with `--no-verify` doesn't let bad code into `main`.
 
@@ -50,7 +62,9 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - `npm run test:coverage` — all other in-memory tests with the `bookings/application` threshold
 - `npm run test:func` — tests against the PostgreSQL test database
 - `npm run test:e2e` — E2E tests against a running server
-- `npm run db:migrate` / `db:seed` — apply migrations, load `buildSeed(now)` into the database in `DATABASE_URL`
+- `npm run db:migrate` — all three kinds of migrations against `DATABASE_URL`, one after another (for local use and tests; on staging the image runs them on start)
+- `npm run db:seed` — load `buildSeed(now)` into the database in `DATABASE_URL`; on staging run by hand from my machine
+- `docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .` — build the image locally
 - `npm run format` — writes formatting fixes; for manual use only, never in hooks or CI
 
 The `Makefile` only calls npm scripts, so everything also works without `make`.
@@ -58,6 +72,8 @@ The `Makefile` only calls npm scripts, so everything also works without `make`.
 ## Tools
 
 - Hooks: husky + lint-staged
-- CI: GitHub Actions on every PR runs `make test` with Docker Compose, `node-version-file: .nvmrc` (`engines` matches it, e.g. `.nvmrc` = `26`, `engines` = `>=26 <27`)
+- CI: GitHub Actions; `check` on every PR and push to `main`, `image` and `deploy` on push to `main`; `node-version-file: .nvmrc` (`engines` matches it, e.g. `.nvmrc` = `26`, `engines` = `>=26 <27`)
 - Coverage: Vitest V8 provider
 - Mutation testing: Stryker with the Vitest runner and the TypeScript checker
+- Image registry: GitHub Container Registry (GHCR)
+- Staging: Render web service from the GHCR image, Render Postgres, health check `/ready` (ADR-0006)
