@@ -1,8 +1,9 @@
-// Spec 04, Design "PR 2", AC-9 (NFR-3): the demo migrations of Lab 4 on a
-// fresh temporary database. The schema migration only adds the nullable
-// column booking.cancelled_at, so it applies to a database migrated by the
-// previous release with bookings in it, and that release's writes still
-// work on the migrated table.
+// Spec 04, Design "PR 2", AC-5, AC-9 (NFR-3, NFR-4): the demo migrations
+// of Lab 4 on a fresh temporary database. The schema migration only adds
+// the nullable column booking.cancelled_at, so it applies to a database
+// migrated by the previous release with bookings in it, and that release's
+// writes still work on the migrated table. The index migration builds
+// booking(showtime_id) concurrently, and the index is valid.
 import {
   copyFileSync,
   mkdirSync,
@@ -15,7 +16,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { runSchemaMigrations } from '../../src/shared/db/migrations/index.js';
+import {
+  runAllMigrations,
+  runSchemaMigrations,
+} from '../../src/shared/db/migrations/index.js';
 import { silent } from '../support/db.js';
 import {
   createTempDatabase,
@@ -162,6 +166,45 @@ describe('PR 2: the schema migration on a database of the previous release', () 
       [ID.reserved, 'CANCELLED', null],
       [ID.cancelled, 'CANCELLED', null],
       [ID.afterMigration, 'RESERVED', null],
+    ]);
+  });
+});
+
+describe('PR 2: the index migration', () => {
+  it('after all migrations booking_showtime_id_idx exists on booking (showtime_id) and is valid', async () => {
+    const result = await runAllMigrations({
+      url: db.url,
+      log: silent,
+      schemaLimitMs: 20_000,
+      batchSize: 500,
+    });
+
+    expect(result.indexes).toEqual({
+      skipped: false,
+      applied: [
+        {
+          name: '0000_booking_showtime_id_idx',
+          index: 'booking_showtime_id_idx',
+          action: 'created',
+        },
+      ],
+    });
+    expect(
+      await query(
+        db.url,
+        `SELECT i.indrelid::regclass::text AS "table", i.indisvalid AS valid,
+                i.indisready AS ready, pg_get_indexdef(i.indexrelid) AS definition
+           FROM pg_index i
+          WHERE i.indexrelid = 'booking_showtime_id_idx'::regclass`,
+      ),
+    ).toEqual([
+      {
+        table: 'booking',
+        valid: true,
+        ready: true,
+        definition:
+          'CREATE INDEX booking_showtime_id_idx ON public.booking USING btree (showtime_id)',
+      },
     ]);
   });
 });
