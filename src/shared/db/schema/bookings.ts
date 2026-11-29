@@ -67,7 +67,7 @@ export const bookingSeat = pgTable(
 /**
  * `booking_id`'s FK is DEFERRABLE INITIALLY DEFERRED, so the key can be
  * claimed before the booking exists. Drizzle can't express deferrable
- * foreign keys: a hand-written migration in drizzle/ alters it.
+ * foreign keys: a hand-written migration in migrations/schema/ alters it.
  */
 export const IDEMPOTENCY_KEY_BOOKING_FK = 'idempotency_key_booking_fk';
 

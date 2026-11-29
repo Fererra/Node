@@ -4,7 +4,7 @@ A task / PR is done when all items below are true.
 
 ## Checks
 
-- [ ] CI passes on the PR (runs `make test`, see `standards/checks.md`).
+- [ ] CI passes on the PR (runs `make test` and commitlint, see `standards/checks.md`).
 - [ ] `npm run check` passes locally.
 
 ## Module boundaries
@@ -20,6 +20,14 @@ A task / PR is done when all items below are true.
 - [ ] Flows that don't touch the database (e.g. `/health`, `/version`) are covered by smoke and unit tests.
 - [ ] A bug fix comes with a test that fails without the fix.
 
+## Migrations
+
+- [ ] A schema migration is backward compatible with the previous release: it may add, but not drop or rename anything the previous release uses (expand now, contract in a later release).
+- [ ] Data and index changes are separate migrations of their own kind, never part of a schema migration.
+- [ ] A backfill ships one release after the code that writes the column.
+- [ ] Indexes created by index migrations are built `CONCURRENTLY` and are not declared in the Drizzle schema; `docs/architecture.md` lists them.
+- [ ] Seed is never part of a migration and never runs on start.
+
 ## Spec and decisions
 
 - [ ] Every acceptance criterion of the spec is checked, and the check is described in the spec next to the AC.
@@ -28,5 +36,5 @@ A task / PR is done when all items below are true.
 
 ## Repository
 
-- [ ] Commit messages follow Conventional Commits (enforced by `commitlint` in the `commit-msg` hook).
+- [ ] Commit messages follow Conventional Commits (enforced by `commitlint` in the `commit-msg` hook and in CI).
 - [ ] No build output, `node_modules`, `.env` or PDF exports in the repo.

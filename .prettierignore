@@ -1,5 +1,5 @@
 dist/
 coverage/
 package-lock.json
-drizzle/meta/
+migrations/schema/meta/
 reports/

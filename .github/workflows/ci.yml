@@ -1,20 +1,171 @@
 name: CI
 
+# standards/checks.md#ci-and-cd-from-lab-4, ADR-0006. No job gets a
+# staging or prod database URL, and no job uses SSH (spec 04 NFR-1, NFR-2).
+
 on:
   pull_request:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+env:
+  # The Render service's image without the tag: the deploy hook's imgURL
+  # must match it in everything except the tag (ADR-0006).
+  IMAGE_NAME: ghcr.io/fererra/node
+
+# One group per ref. On PRs a new push cancels the running run; on main
+# runs never cancel each other, so deploys happen in push order (a run
+# waiting in the queue is replaced by a newer one).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # The required status check on main: keep the job id `check`.
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # commitlint needs the PR's commits from base to head.
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The local commit-msg hook can be skipped with --no-verify. Merge
+      # commits are skipped by commitlint's default ignores.
+      - name: commitlint (PR commits)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
       # Like local runs (spec 03 NFR-4): PostgreSQL from Docker Compose,
       # database URLs from .env.example (no .env in CI).
       - run: make test
+
+  # Also a required status check: a broken image or start sequence blocks
+  # the merge. It runs on every PR and push; only main pushes to GHCR.
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # packages: write is used only by the push step, which runs on main.
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v5
+      # On a PR, HEAD is the checked-out merge commit; the image is only
+      # checked there, so /version is compared with that SHA.
+      - id: meta
+        name: Short SHA and image name
+        run: |
+          sha="$(git rev-parse --short=7 HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "image=$IMAGE_NAME:$sha" >> "$GITHUB_OUTPUT"
+      - name: Build the image
+        env:
+          SHA: ${{ steps.meta.outputs.sha }}
+          IMAGE: ${{ steps.meta.outputs.image }}
+        run: docker build --build-arg GIT_SHA="$SHA" -t "$IMAGE" .
+      - name: Start PostgreSQL (Docker Compose)
+        run: docker compose up --detach --wait postgres
+      # The local database from .env.example, the only database URL CI has.
+      - name: Run the image against it
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+        run: |
+          database_url="$(grep '^DATABASE_URL=' .env.example | cut -d= -f2-)"
+          docker run --detach --name app --network host \
+            -e DATABASE_URL="$database_url" -e PORT=3000 "$IMAGE"
+      - name: Check /ready = 200 and /version = SHA
+        env:
+          SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          for _ in $(seq 1 60); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ready)" = 200 ]; then
+              version="$(curl -fsS http://127.0.0.1:3000/version | jq -r .sha)"
+              echo "/ready: 200, /version: $version"
+              if [ "$version" = "$SHA" ]; then exit 0; fi
+              echo "::error::/version is $version, expected $SHA"
+              docker logs app
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "::error::/ready did not return 200 within 60 s"
+          docker logs app
+          exit 1
+      - name: Push to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$IMAGE"
+      - name: Stop the image
+        if: always()
+        run: docker rm -f app || true
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Render pulls the image and switches traffic once /ready is 200
+      # (blue-green); the hook URL is the only secret.
+      - name: Call the Render deploy hook
+        env:
+          HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::error::the RENDER_DEPLOY_HOOK_URL secret is not set"
+            exit 1
+          fi
+          # The hook URL already has ?key=…, so imgURL is appended with &.
+          case "$HOOK_URL" in
+            *\?key=*) ;;
+            *) echo "::error::RENDER_DEPLOY_HOOK_URL has no ?key= parameter"; exit 1 ;;
+          esac
+          case "$IMAGE" in
+            "$IMAGE_NAME":*) ;;
+            *) echo "::error::$IMAGE is not $IMAGE_NAME:<tag>"; exit 1 ;;
+          esac
+          # URL-encoded: ghcr.io%2Ffererra%2Fnode%3A<sha>.
+          img_url="$(jq -rn --arg v "$IMAGE" '$v | @uri')"
+          echo "deploying $IMAGE"
+          curl --fail-with-body -sS -X POST "${HOOK_URL}&imgURL=${img_url}"
+          echo
+      # Staging may be asleep, so the first answer can take a minute.
+      - name: Wait for /version = SHA on staging (up to 15 minutes)
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          SHA: ${{ needs.image.outputs.sha }}
+        run: |
+          if [ -z "$STAGING_URL" ]; then
+            echo "::error::the STAGING_URL repository variable is not set"
+            exit 1
+          fi
+          url="${STAGING_URL%/}/version"
+          deadline=$((SECONDS + 15 * 60))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            version="$(curl -sS --max-time 90 "$url" | jq -r '.sha // empty' 2>/dev/null || true)"
+            echo "$(date -u +%H:%M:%S) $url: ${version:-no answer}"
+            if [ "$version" = "$SHA" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::staging did not report $SHA within 15 minutes"
+          exit 1
