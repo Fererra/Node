@@ -102,7 +102,20 @@ Render app log, deploy `dep-dc65b4p7lnhs73e2e1q0` (first successful start on an 
 
 ## AC-5, AC-6, AC-9 — demo migrations, failed deploy, no downtime
 
-TODO — PR 2 and PR 3.
+### Before PR 2: bookings cancelled by the old release
+
+Release `4c38187` (no `cancelled_at` column). Three bookings created and cancelled through the staging API as Alice:
+
+```
+id                                   status    createdAt
+95bbe1ff-4be2-4556-ac97-03a1f2c3eb43 CANCELLED 2026-11-29 17:23:25 UTC
+501968ce-86c0-4504-9c00-9703f4ccff37 CANCELLED 2026-11-29 17:23:25 UTC
+46c6bb20-2f86-4deb-8265-01e6cdade646 CANCELLED 2026-11-29 17:23:23 UTC
+```
+
+Columns of `booking` on staging at that point: `id, user_id, showtime_id, status, created_at`.
+
+TODO — AC-6 (failed deploy of PR 2), AC-9, after PR 2, after PR 3.
 
 ## AC-7 — seed never runs on start and refuses without `--yes`
 
