@@ -8,6 +8,8 @@ export interface BookingRecord {
   /** Seats the booking holds, sorted; empty once cancelled. */
   seatIds: string[];
   createdAt: Date;
+  /** When it was cancelled, from `Clock`; `null` until then. Not in the API. */
+  cancelledAt: Date | null;
 }
 
 /** A booking to create, with the idempotency key that creates it. */
@@ -50,6 +52,6 @@ export interface BookingsRepository {
   listByUser(userId: string): Promise<BookingRecord[]>;
   /** Ids of the seats booked for the showtime. */
   takenSeatIds(showtimeId: string): Promise<string[]>;
-  /** Sets `CANCELLED` and frees the seats. */
-  cancel(id: string): Promise<void>;
+  /** Sets `CANCELLED` and `cancelledAt`, and frees the seats. */
+  cancel(id: string, cancelledAt: Date): Promise<void>;
 }

@@ -134,11 +134,11 @@ export class DrizzleBookingsRepository implements BookingsRepository {
     return rows.map((r) => r.seatId);
   }
 
-  async cancel(id: string): Promise<void> {
+  async cancel(id: string, cancelledAt: Date): Promise<void> {
     const db = executor(this.#db);
     await db
       .update(booking)
-      .set({ status: 'CANCELLED' })
+      .set({ status: 'CANCELLED', cancelledAt })
       .where(eq(booking.id, id));
     await db.delete(bookingSeat).where(eq(bookingSeat.bookingId, id));
     this.#log.debug({ bookingId: id }, 'booking cancelled, seats freed');
@@ -153,6 +153,7 @@ export class DrizzleBookingsRepository implements BookingsRepository {
         status: booking.status,
         seatIds: seatIdsColumn,
         createdAt: booking.createdAt,
+        cancelledAt: booking.cancelledAt,
       })
       .from(booking)
       .where(where)

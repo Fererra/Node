@@ -74,14 +74,20 @@ describe('InMemoryBookingsRepository', () => {
     ).toBe('created');
   });
 
-  it('cancel sets CANCELLED and frees the seats: a cancelled booking holds none', async () => {
+  it('cancel sets CANCELLED and cancelledAt and frees the seats: a cancelled booking holds none', async () => {
     const repo = new InMemoryBookingsRepository(silent);
     await repo.save(newBooking());
-    await repo.cancel('b1');
+    expect(await repo.getById('b1')).toMatchObject({ cancelledAt: null });
+
+    const cancelledAt = new Date('2026-06-01T13:00:00.000Z');
+    await repo.cancel('b1', cancelledAt);
+    // The stored time is a copy: changing the argument doesn't change it.
+    cancelledAt.setUTCHours(20);
 
     expect(await repo.getById('b1')).toMatchObject({
       status: 'CANCELLED',
       seatIds: [],
+      cancelledAt: new Date('2026-06-01T13:00:00.000Z'),
     });
     expect(await repo.takenSeatIds('s1')).toEqual([]);
     expect(

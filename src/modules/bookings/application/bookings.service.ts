@@ -175,7 +175,7 @@ export function createBookingsService(
           'booking created',
         );
         return toDto(
-          { ...booking, status: 'RESERVED' },
+          { ...booking, status: 'RESERVED', cancelledAt: null },
           new Map(
             found.map((s) => [
               s.id,
@@ -202,12 +202,13 @@ export function createBookingsService(
           showtime,
           `Showtime ${booking.showtimeId}`,
         ).startsAt;
-        if (hasStarted(startsAt, clock.now())) throw new ShowtimeStartedError();
+        const now = clock.now();
+        if (hasStarted(startsAt, now)) throw new ShowtimeStartedError();
 
-        await repository.cancel(booking.id);
+        await repository.cancel(booking.id, now);
         log.info({ bookingId: booking.id }, 'booking cancelled');
         return toDto(
-          { ...booking, status: 'CANCELLED', seatIds: [] },
+          { ...booking, status: 'CANCELLED', seatIds: [], cancelledAt: now },
           new Map(),
         );
       });

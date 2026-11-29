@@ -63,6 +63,7 @@ export class InMemoryBookingsRepository implements BookingsRepository {
       status: 'RESERVED',
       seatIds: [...booking.seatIds],
       createdAt: new Date(booking.createdAt),
+      cancelledAt: null,
     });
     for (const slot of slots) this.#bookingSeats.set(slot, booking.id);
 
@@ -97,13 +98,14 @@ export class InMemoryBookingsRepository implements BookingsRepository {
     return Promise.resolve(taken);
   }
 
-  cancel(id: string): Promise<void> {
+  cancel(id: string, cancelledAt: Date): Promise<void> {
     const booking = this.#bookings.get(id);
     if (booking) {
       for (const seatId of booking.seatIds) {
         this.#bookingSeats.delete(seatSlot(booking.showtimeId, seatId));
       }
       booking.status = 'CANCELLED';
+      booking.cancelledAt = new Date(cancelledAt);
       booking.seatIds = [];
       this.#log.debug({ bookingId: id }, 'booking cancelled, seats freed');
     }
