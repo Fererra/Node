@@ -1,0 +1,197 @@
+# Lab 4 — CI/CD evidence
+
+Spec: [`specs/04-cicd.md`](../../specs/04-cicd.md). Staging: <https://cinema-staging-vnuk.onrender.com>.
+Times are UTC, 2026-11-29 unless stated otherwise.
+
+## AC-1, AC-2 — CI blocks a broken PR, a clean PR is green
+
+### AC-1
+
+Test PR [#6](https://github.com/Fererra/Node/pull/6), closed without merging. For each case the branch was reset to `main` and one broken commit was pushed with `--no-verify` (local hooks skipped on purpose: CI is the backstop). `check` stops at its first failing step, so each run below failed exactly at the step for that case.
+
+| #   | Violation         | Change                                         | CI run                                                                                                                                                                           | Failed at                                                                                                                   |
+| --- | ----------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1   | formatting        | extra spaces in `src/shared/kernel/time.ts`    | [`check`](https://github.com/Fererra/Node/actions/runs/46286589733/job/141420506966)                                                                                             | `format:check`: `Code style issues found` in `time.ts`                                                                      |
+| 2   | lint              | unused variable in `time.ts`                   | [`check`](https://github.com/Fererra/Node/actions/runs/46286755106/job/141421023394)                                                                                             | `lint`: `'unused' is assigned a value but never used`                                                                       |
+| 3   | types             | `hasStarted(new Date())` with one argument     | [`check`](https://github.com/Fererra/Node/actions/runs/46286845018/job/141421310328)                                                                                             | `typecheck`: `TS2554: Expected 2 arguments, but got 1`                                                                      |
+| 4   | module boundaries | `movies` imports a type from `bookings`        | [`check`](https://github.com/Fererra/Node/actions/runs/46288672943/job/141427032437)                                                                                             | `deps:check`: `module-graph-movies: movies.types.ts → bookings/index.ts` and 9 `no-circular` (`x 10 dependency violations`) |
+| 5   | unit test         | wrong expectation in `test/unit/time.test.ts`  | [`check`](https://github.com/Fererra/Node/actions/runs/46287054349/job/141421977270)                                                                                             | `test:unit`: `expected false to be true`                                                                                    |
+| 6   | coverage          | untested function in `time.ts`                 | [`check`](https://github.com/Fererra/Node/actions/runs/46287978579/job/141424869426)                                                                                             | `test:unit`: `Coverage for functions (50%) does not meet global threshold (100%) for src/shared/kernel/time.ts`             |
+| 7   | integration test  | wrong status in `test/pg/rollback.pg.test.ts`  | [`check`](https://github.com/Fererra/Node/actions/runs/46288084712/job/141425196669)                                                                                             | `test:func`: `FAIL test/pg/rollback.pg.test.ts > AC-9: a failure after the seats insert`                                    |
+| 8   | E2E test          | wrong status in `test/e2e/booking.e2e.test.ts` | [`check`](https://github.com/Fererra/Node/actions/runs/46288268735/job/141425766111)                                                                                             | `test:e2e`: `expected 201 to be 200`                                                                                        |
+| 9   | Docker build      | `COPY migrationz ./migrations` in `Dockerfile` | [`check`](https://github.com/Fererra/Node/actions/runs/46287423354/job/141423205383) ✅, [`image`](https://github.com/Fererra/Node/actions/runs/46287423354/job/141423683964) ❌ | `image` -> "Build the image": `"/migrationz": not found`                                                                    |
+| 10  | commit message    | empty commit `update stuff`                    | [`check`](https://github.com/Fererra/Node/actions/runs/46287655530/job/141423859800)                                                                                             | commitlint: `subject may not be empty`, `type may not be empty`                                                             |
+
+`check` and `image` are required status checks (AC-11), so each of these PRs was blocked from merging.
+
+Some cases had to be redone:
+
+- The first attempts at 4 and 6 weren't formatted by Prettier, so they stopped at `format:check` before reaching `deps:check` and the coverage threshold.
+- The first attempts at 7 and 8 were pushed before the previous run had finished, and `cancel-in-progress` cancelled them during `test:func`.
+- The second attempt at 4 was committed on top of case 10 instead of `main`, so it stopped at commitlint. The third attempt, on `main`, reached `deps:check`.
+
+### AC-2
+
+PR [#5](https://github.com/Fererra/Node/pull/5) (PR 1, infrastructure), [CI run](https://github.com/Fererra/Node/actions/runs/46282120063):
+
+| Job                                                                                   | Result                                                                            |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`check`](https://github.com/Fererra/Node/actions/runs/46282120063/job/141406428424)  | ✅ `make test` and commitlint on every PR commit (`found 0 problems, 0 warnings`) |
+| [`image`](https://github.com/Fererra/Node/actions/runs/46282120063/job/141407078699)  | ✅ `/ready: 200, /version: ff7a541` (the PR's merge commit); no push on a PR      |
+| [`deploy`](https://github.com/Fererra/Node/actions/runs/46282120063/job/141407476239) | skipped (runs only on `main`)                                                     |
+
+## AC-3 — after a merge, CI pushes the image and the deploy job sees `/version` = SHA
+
+Merge of PR #5 -> `main` at `4c38187`, [CI run](https://github.com/Fererra/Node/actions/runs/46282891221), three attempts (first deploy, ADR-0006):
+
+| Attempt | Job                                                                                   | Result                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | [`check`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141408860969)  | ✅                                                                                                                                               |
+| 1       | [`image`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141409433295)  | ❌ image checked (`/ready: 200, /version: 4c38187`), layers pushed, then `error from registry: denied` on the first push of the new GHCR package |
+| 1       | [`deploy`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141409842602) | skipped (`image` failed)                                                                                                                         |
+| 2       | [`image`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141416023299)  | ✅ pushed `ghcr.io/fererra/node:4c38187` after the package was public and linked to the repository                                               |
+| 2       | [`deploy`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141416422956) | ❌ `the RENDER_DEPLOY_HOOK_URL secret is not set` (expected: Render was not set up yet)                                                          |
+| 3       | [`deploy`](https://github.com/Fererra/Node/actions/runs/46282891221/job/141417797640) | ✅ see below                                                                                                                                     |
+
+Deploy job, attempt 3:
+
+```
+deploying ghcr.io/fererra/node:4c38187
+{"deploy":{"id":"dep-dc65d1ff3r2c7390i6h0"}}
+16:44:53 https://cinema-staging-vnuk.onrender.com/version: 4c38187
+```
+
+Render events for that deploy: `deploy_started` 16:44:53, `deploy_ended` 16:45:18 `succeeded`.
+
+Note: the same image was already running (deployed from the Dashboard at 16:41, see "First deploy"), so the first poll matched at once. A deploy of a new SHA through the hook is shown in AC-5 / AC-6 (PR 2).
+
+```
+> curl.exe https://cinema-staging-vnuk.onrender.com/version
+{"sha":"4c38187"}
+```
+
+### First deploy: what went wrong and how it was fixed
+
+1. 16:17 — first push to GHCR: `denied` (above). The package was created, but the tag wasn't pushed.
+2. 16:29 — the Render service was created from the package's untagged digest `ghcr.io/fererra/node@sha256:6c6f2b12…`. Render events: `image_pull_failed` ("Unable to pull image for reference: sha256:6c6f2b12…"), `deploy_ended` `failed`. Nothing was serving yet, so nothing broke.
+3. After the package was public and linked to `Fererra/Node` (Actions access), "Re-run failed jobs" pushed the tag `4c38187`.
+4. 16:40 — the service image was changed to `ghcr.io/fererra/node:4c38187`; the deploy `dep-dc65b4p7…` succeeded at 16:41:15.
+
+Lesson: the service must point to a tag (`:<sha>`), not to a digest, so that the deploy hook's `imgURL` (same name, another tag) is accepted.
+
+## AC-4 — schema step before the server listens, data and index steps after it
+
+Render app log, deploy `dep-dc65b4p7lnhs73e2e1q0` (first successful start on an empty database):
+
+```
+16:40:54  ==> Starting service...
+16:41:09  {"level":30,"limitMs":60000,"msg":"schema migrations: waiting for the lock"}
+16:41:09  {"level":30,"msg":"schema migrations: lock taken, applying"}
+16:41:10  {"level":30,"applied":2,"msg":"schema migrations applied"}
+16:41:11  {"level":30,"databaseTime":"2026-11-29T16:41:11.777Z","msg":"database is available"}
+16:41:11  {"level":30,"msg":"Server listening at http://10.24.98.16:10000"}
+16:41:11  {"level":30,"applied":0,"msg":"data migrations done"}
+16:41:11  {"level":30,"applied":0,"msg":"index migrations done"}
+16:41:15  ==> Your service is live 🎉
+```
+
+- The two schema migrations of Labs 2–3 were applied before `listen`.
+- Data and index migrations ran after `listen`, in the background; there are none yet in PR 1 (`applied: 0`).
+- No `/ready` requests in the log: health checks are not logged.
+- No seed on start.
+
+## AC-5, AC-6, AC-9 — demo migrations, failed deploy, no downtime
+
+TODO — PR 2 and PR 3.
+
+## AC-7 — seed never runs on start and refuses without `--yes`
+
+- On start: no seed lines in the AC-4 log.
+- Seed of staging from my machine, URL set for this one command only:
+
+```
+> $env:DATABASE_URL = "postgresql://cinema:…@dpg-dc653hkipgvc73br3fgg-a.frankfurt-postgres.render.com/cinema_jdjs?sslmode=require"
+> npm run db:seed -- --yes
+db:seed: target host dpg-dc653hkipgvc73br3fgg-a.frankfurt-postgres.render.com:5432, database cinema_jdjs
+db:seed: done
+> Remove-Item Env:DATABASE_URL
+
+> curl.exe https://cinema-staging-vnuk.onrender.com/movies
+[{"id":"20000000-0000-4000-8000-000000000001","title":"Blue Harbor",…},{"id":"…02","title":"Night Garden",…},{"id":"…03","title":"Orbit Nine",…},{"id":"…04","title":"Quiet Field",…}]
+```
+
+The external URL needs TLS: without `sslmode` the first try failed with `ECONNRESET`. `pg` treats `sslmode=require` as `verify-full` and warns about it; `?sslmode=verify-full` says the same explicitly.
+
+- Without `--yes` (local database):
+
+```
+> npm run db:seed
+db:seed: target host localhost:55432, database cinema
+db:seed: refusing to run without --yes: it replaces all data in that database (npm run db:seed -- --yes)
+```
+
+It prints the target before refusing, so a wrong `DATABASE_URL` is visible before any data is touched.
+
+## AC-8 — no staging database URL and no SSH in CI
+
+Review of [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
+
+- The only database URL is the local one from `.env.example` (`check` via `make test`, `image` via `grep '^DATABASE_URL=' .env.example`).
+- `deploy` uses only `secrets.RENDER_DEPLOY_HOOK_URL` (an HTTPS call with `curl`) and the public `vars.STAGING_URL`.
+- No `ssh`, no SSH actions, no keys.
+- The staging `DATABASE_URL` is set only in Render's environment for `cinema-staging`.
+
+## AC-10, AC-12 — migration runners
+
+Integration tests on temporary databases, `check` job of PR #5 ([log](https://github.com/Fererra/Node/actions/runs/46282120063/job/141406428424)):
+
+```
+✓ test/pg/migrations.pg.test.ts (8 tests) 6676ms
+✓ test/pg/ready.pg.test.ts (1 test) 406ms
+```
+
+## AC-11 — ruleset on `main`
+
+`gh api repos/Fererra/Node/rulesets/25786805`, after adding `image`:
+
+```json
+{
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] }
+  },
+  "bypass_actors": [],
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "allowed_merge_methods": ["merge"],
+        "required_approving_review_count": 0
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          { "context": "check", "integration_id": 15368 },
+          { "context": "image", "integration_id": 15368 }
+        ],
+        "strict_required_status_checks_policy": false
+      }
+    }
+  ]
+}
+```
+
+(`integration_id` 15368 is GitHub Actions.)
+
+## Staging resources
+
+| Resource                     | Details                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Web service `cinema-staging` | Render, Frankfurt, Free; image `ghcr.io/fererra/node:<sha>`; health check `/ready`; <https://cinema-staging-vnuk.onrender.com> |
+| Database `cinema-staging-db` | Render Postgres 18, Frankfurt, Free; created 2026-11-29, expires 2026-12-29                                                    |
+| Image                        | `ghcr.io/fererra/node`, public, linked to `Fererra/Node`                                                                       |
