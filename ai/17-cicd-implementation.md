@@ -57,3 +57,43 @@ Two choices you might not expect:
 - **`architecture.md` Rules** say `src/shared/db/` holds "the migration runner" (one). There are now three runners plus `runAllMigrations`.
 - **ADR-0007 / architecture.md** say `statement_timeout` is "the step's limit". Because it's the same value as the step's limit, it fires at the same time as the runner's timer, so for a lock wait the cancel almost never matters. The cancel only matters when the limit hits during a later statement. Worth one sentence in the ADR, or AC-12 only checks the backstop.
 - **`checks.md`** says CI runs `make test`, but on Windows only `npm run test:all` works. A one-line note might help.
+
+## Review round 1
+
+### My answers
+
+> Review of PR 1, my decisions:
+>
+> 1. pino as a direct dependency: accepted.
+> 2. A failed data step doesn't stop the index step: accepted, now in ADR-0007.
+> 3. statement_timeout: set it to the step's limit plus 5 s, so the runner's cancel always fires first and statement_timeout is only the backstop. Keep the fix(db) handling. The AC-12 lock-wait test should now fail without pg_cancel_backend; check that, and keep your slow-migration test.
+> 4. The image job also runs on pull requests: build, start against Compose Postgres, check /ready and /version; log in to GHCR and push only on push to main. deploy stays main only.
+> 5. Check the deploy step: imgURL must be URL-encoded and appended to the hook URL (which already has ?key=) with &imgURL=; its host, repository and name must match the service's image ghcr.io/fererra/node. The poll uses the repository variable STAGING_URL.
+>
+> I updated and committed the docs myself (spec FR-3 and AC-11, ADR-0006, ADR-0007, architecture.md Rules and Migrations, checks.md, README); don't change them. Commit the code changes as separate conventional commits, run npm run test:all before each, don't push. Report what changed.
+
+### Answer
+
+I made three code changes for your decisions, each as its own commit with `npm run test:all` passing first. Nothing is pushed and I didn't touch your docs. Items 1 and 2 needed no code changes: pino is already a dependency, and a failed data step already doesn't stop the index step.
+
+#### Item 3: `fix(db)` `279cb62`
+
+- **Change:** `statement_timeout` is now the step's limit plus 5 s. The 5 s is a named constant in `src/shared/db/migrations/schema.ts`.
+- **Kept:** the handling that turns a cancelled query (SQLSTATE `57014`) into the limit error, with its comment updated. It now only matters if the runner's timer is held up for more than 5 s.
+- **Lock-wait test:** it now expects the session to be gone within 1 s of the limit. Without the cancel, `statement_timeout` would end it at about 7 s.
+- **Your requested check:** with `pg_cancel_backend` disabled, both the lock-wait test and the slow-migration test fail ("timed out waiting for the schema session to end"). With it, they pass, 3 of 3 runs. The source is restored.
+
+#### Item 4: `ci` `f7100b6`
+
+- **Change:** the `image` job runs on every PR and every push. The GHCR login and push step only runs on a push to `main`, and `deploy` is still `main` only.
+- **On a PR, the image is the merge commit:** GitHub checks out the merge commit, so the image and the `/version` check use that commit's SHA, not the PR head's. That's fine for a check, and nothing from a PR is pushed.
+- **`packages: write` is still granted on PR runs:** permissions are per job and can't depend on the event. Only the push step uses it, and that step is skipped on PRs; on PRs from forks GitHub makes the token read-only anyway. If you want no write permission on PR runs at all, the push would have to move to a separate job that runs only on `main`.
+
+#### Item 5: `ci` `b087a5b`
+
+- **Change:** the image is always appended as `&imgURL=<URL-encoded image>`.
+- **New checks:** the job fails with a clear error if the hook URL has no `?key=`, or if the image isn't `ghcr.io/fererra/node:<tag>`. The image name is now one workflow variable, `IMAGE_NAME`, used by both the `image` job and this step. Neither error prints the hook URL.
+- **Dry run:** I ran the step with the real `jq`, against a local server standing in for Render. It received `POST /deploy/srv-abc?key=k123&imgURL=ghcr.io%2Ffererra%2Fnode%3Aa9b3937`. A missing key, a wrong image and an unset secret each fail.
+- **The poll** already read `vars.STAGING_URL`, so it is unchanged.
+
+actionlint (with shellcheck) finds no problems in the workflow. What's still unchecked: the workflow on GitHub, Render actually accepting the hook, and `--network host`, which I can't test with Docker Desktop on Windows.
