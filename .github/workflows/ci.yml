@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # The Render service's image without the tag: the deploy hook's imgURL
+  # must match it in everything except the tag (ADR-0006).
+  IMAGE_NAME: ghcr.io/fererra/node
+
 # One group per ref. On PRs a new push cancels the running run; on main
 # runs never cancel each other, so deploys happen in push order (a run
 # waiting in the queue is replaced by a newer one).
@@ -44,11 +49,13 @@ jobs:
       # database URLs from .env.example (no .env in CI).
       - run: make test
 
+  # Also a required status check: a broken image or start sequence blocks
+  # the merge. It runs on every PR and push; only main pushes to GHCR.
   image:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # packages: write is used only by the push step, which runs on main.
     permissions:
       contents: read
       packages: write
@@ -57,12 +64,14 @@ jobs:
       image: ${{ steps.meta.outputs.image }}
     steps:
       - uses: actions/checkout@v5
+      # On a PR, HEAD is the checked-out merge commit; the image is only
+      # checked there, so /version is compared with that SHA.
       - id: meta
         name: Short SHA and image name
         run: |
           sha="$(git rev-parse --short=7 HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/fererra/node:$sha" >> "$GITHUB_OUTPUT"
+          echo "image=$IMAGE_NAME:$sha" >> "$GITHUB_OUTPUT"
       - name: Build the image
         env:
           SHA: ${{ steps.meta.outputs.sha }}
@@ -97,6 +106,7 @@ jobs:
           docker logs app
           exit 1
       - name: Push to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
           ACTOR: ${{ github.actor }}
