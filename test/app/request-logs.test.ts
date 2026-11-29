@@ -90,3 +90,31 @@ describe('AC-8: request id and user id in logs', () => {
     expect(JSON.stringify(lines)).not.toContain('bad id with spaces');
   });
 });
+
+describe('system endpoints in logs', () => {
+  it('/health and /ready are not logged; /version is', async () => {
+    const lines: Line[] = [];
+    const { app } = await createTestApp({
+      logger: {
+        level: 'debug',
+        stream: {
+          write: (line) => {
+            lines.push(JSON.parse(line) as Line);
+          },
+        },
+      },
+    });
+    const urlsLogged = () =>
+      lines
+        .filter((l) => l.msg === 'incoming request')
+        .map((l) => (l.req as { url: string }).url);
+
+    expect((await app.inject({ url: '/health' })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/ready' })).statusCode).toBe(200);
+    expect(lines.filter((l) => l.requestId !== undefined)).toEqual([]);
+
+    await app.inject({ url: '/version' });
+    await app.close();
+    expect(urlsLogged()).toEqual(['/version']);
+  });
+});

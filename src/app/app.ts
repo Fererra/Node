@@ -76,8 +76,6 @@ export function buildApp({
   installRequestContext(app);
   installErrorHandler(app);
 
-  void app.register(systemRoutes, { gitSha });
-
   // Long-lived resources are created once and passed to modules (ADR-0001).
   const log: Logger = app.log;
 
@@ -95,8 +93,13 @@ export function buildApp({
       log.info({ databaseTime: now }, 'database is available');
     });
     app.addHook('onClose', () => database.close());
+    void app.register(systemRoutes, {
+      gitSha,
+      checkDatabase: () => database.checkConnection(),
+    });
   } else {
     stores = storages({ kind: 'memory', seed: buildSeed(clock.now()) });
+    void app.register(systemRoutes, { gitSha });
   }
 
   // Dependency order from docs/architecture.md: a module is created after
