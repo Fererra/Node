@@ -12,7 +12,7 @@ import { createShowtimesModule } from '../modules/showtimes/index.js';
 import { createUsersModule } from '../modules/users/index.js';
 import type { Config, Storage } from './config.js';
 import { installErrorHandler } from './error-handler.js';
-import { loggerOptions, type LoggerOption } from './logger.js';
+import { loggerInstance, type LoggerOption } from './logger.js';
 import {
   ContextLogController,
   installRequestContext,
@@ -60,8 +60,9 @@ export function buildApp({
     throw new Error('STORAGE=postgres needs DATABASE_URL');
   }
 
+  const instance = loggerInstance(logger);
   const app = Fastify({
-    logger: loggerOptions(logger),
+    ...(instance ? { loggerInstance: instance } : {}),
     logController: new ContextLogController(),
     // requestId and userId come from the context mixin, not child bindings.
     childLoggerFactory: (parent, _bindings, options) =>
