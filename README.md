@@ -20,7 +20,8 @@ What's in this course:
 
 - module structure with checked boundaries between modules
 - git hooks: format, lint, type check, unit + smoke tests, build
-- CI on every PR, required to merge into `main`
+- CI on every PR (all test levels and a check of the Docker image), required to merge into `main`
+- CD: every push to `main` builds and checks a Docker image and deploys it to staging on Render; the image runs its own migrations on start
 - domain logic for the features above
 
 Not included for now:
@@ -29,7 +30,7 @@ Not included for now:
 - real authentication (users are identified by the `X-User-Id` header, a stub)
 - tariffs and payments
 - email/push notifications
-- deployment
+- prod environment (only staging is deployed)
 
 ## Stack
 
@@ -42,7 +43,7 @@ Not included for now:
 ## Docs
 
 - [specs/](./specs): one spec per lab, with acceptance criteria
-- [docs/architecture.md](./docs/architecture.md): module graph, rules and ER diagram
+- [docs/architecture.md](./docs/architecture.md): module graph, rules, ER diagram and migrations
 - [standards/](./standards): my engineering standards
 - [adr/](./adr): architecture decisions
 
@@ -65,12 +66,22 @@ Then:
 npm ci
 cp .env.example .env            # DATABASE_URL, TEST_DATABASE_URL, E2E_DATABASE_URL, STORAGE=postgres
 docker compose up -d --wait     # PostgreSQL on localhost:55432
-npm run db:migrate && npm run db:seed
-npm run build && npm start
+npm run db:migrate && npm run db:seed -- --yes
+npm run build && npm start      # with STORAGE=postgres, start also applies pending migrations
 curl localhost:3000/movies
 ```
 
 Without Docker, the app also runs on in-memory data: `STORAGE=memory npm start`.
+
+Never put the staging database URL into `.env`: `npm start` would migrate it from your machine.
+
+### Docker image
+
+```bash
+docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .
+```
+
+The image listens on `0.0.0.0` and the port from `PORT`, runs schema migrations before it starts listening, and data and index migrations in the background.
 
 ### Tests
 
@@ -92,6 +103,6 @@ Separate steps:
 
 ```bash
 npm run check       # format, lint, types, module boundaries, unit and in-memory tests with coverage, build
-npm run test:func   # integration tests on PostgreSQL
+npm run test:func   # integration tests on PostgreSQL, including the migration runners
 npm run test:e2e    # E2E tests against a running server
 ```
