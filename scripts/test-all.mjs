@@ -232,7 +232,9 @@ async function main() {
   step('E2E: migrate and seed the E2E database with the built code');
   const e2eDb = { ...env, DATABASE_URL: urls.E2E_DATABASE_URL };
   await run(process.execPath, ['dist/app/cli/migrate.js'], { env: e2eDb });
-  await run(process.execPath, ['dist/app/cli/seed.js'], { env: e2eDb });
+  await run(process.execPath, ['dist/app/cli/seed.js', '--yes'], {
+    env: e2eDb,
+  });
 
   step(`E2E: start the server on port ${String(E2E_PORT)}`);
   await assertPortFree();
