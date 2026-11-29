@@ -5,7 +5,7 @@ import {
 } from '../../src/shared/db/database.js';
 import type { Logger } from '../../src/shared/logger.js';
 
-const silent: Logger = {
+export const silent: Logger = {
   debug: () => undefined,
   info: () => undefined,
   warn: () => undefined,
