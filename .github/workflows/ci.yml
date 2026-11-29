@@ -135,9 +135,19 @@ jobs:
             echo "::error::the RENDER_DEPLOY_HOOK_URL secret is not set"
             exit 1
           fi
-          image_param="$(jq -rn --arg v "$IMAGE" '$v | @uri')"
-          case "$HOOK_URL" in *\?*) sep='&' ;; *) sep='?' ;; esac
-          curl --fail-with-body -sS -X POST "${HOOK_URL}${sep}imgURL=${image_param}"
+          # The hook URL already has ?key=…, so imgURL is appended with &.
+          case "$HOOK_URL" in
+            *\?key=*) ;;
+            *) echo "::error::RENDER_DEPLOY_HOOK_URL has no ?key= parameter"; exit 1 ;;
+          esac
+          case "$IMAGE" in
+            "$IMAGE_NAME":*) ;;
+            *) echo "::error::$IMAGE is not $IMAGE_NAME:<tag>"; exit 1 ;;
+          esac
+          # URL-encoded: ghcr.io%2Ffererra%2Fnode%3A<sha>.
+          img_url="$(jq -rn --arg v "$IMAGE" '$v | @uri')"
+          echo "deploying $IMAGE"
+          curl --fail-with-body -sS -X POST "${HOOK_URL}&imgURL=${img_url}"
           echo
       # Staging may be asleep, so the first answer can take a minute.
       - name: Wait for /version = SHA on staging (up to 15 minutes)
