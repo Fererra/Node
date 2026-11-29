@@ -1,3 +1,5 @@
+import type { BookingStatus } from '../../bookings/index.js';
+
 /** `GET /movies` item (docs/api.md). */
 export interface MovieDto {
   id: string;
@@ -17,3 +19,5 @@ export interface MoviesService {
   listMovies(): Promise<MovieDto[]>;
   getByIds(ids: readonly string[]): Promise<MovieSummary[]>;
 }
+
+export type BoundaryProbe = BookingStatus;
