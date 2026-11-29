@@ -24,10 +24,24 @@ export interface SchemaMigrationResult {
 }
 
 export class SchemaMigrationLimitError extends Error {
-  constructor(limitMs: number) {
-    super(`schema migrations hit the ${String(limitMs)} ms limit`);
+  constructor(limitMs: number, options?: ErrorOptions) {
+    super(`schema migrations hit the ${String(limitMs)} ms limit`, options);
     this.name = 'SchemaMigrationLimitError';
   }
+}
+
+/** SQLSTATE `query_canceled`: `statement_timeout` or `pg_cancel_backend`. */
+const QUERY_CANCELED = '57014';
+
+/** True if `error` or its `cause` chain (Drizzle wraps pg errors) is `57014`. */
+function isQueryCanceled(error: unknown): boolean {
+  for (let e = error, depth = 0; depth < 5; depth++) {
+    if (typeof e !== 'object' || e === null) return false;
+    const { code, cause } = e as { code?: unknown; cause?: unknown };
+    if (code === QUERY_CANCELED) return true;
+    e = cause;
+  }
+  return false;
 }
 
 async function appliedCount(client: pg.Client): Promise<number> {
@@ -109,7 +123,17 @@ export async function runSchemaMigrations({
   work.catch(() => undefined);
 
   try {
-    const outcome = await Promise.race([work, limit]);
+    let outcome: number | 'limit';
+    try {
+      outcome = await Promise.race([work, limit]);
+    } catch (error) {
+      // statement_timeout equals the limit, so the server may end the
+      // query a moment before the timer fires: that is the limit too.
+      if (isQueryCanceled(error)) {
+        throw new SchemaMigrationLimitError(limitMs, { cause: error });
+      }
+      throw error;
+    }
     if (outcome === 'limit') {
       if (pid !== undefined) await cancelBackend(url, pid, log);
       throw new SchemaMigrationLimitError(limitMs);
