@@ -9,6 +9,12 @@ import {
   SCHEMA_FOLDER,
 } from './common.js';
 
+/**
+ * `statement_timeout` is the step's limit plus this margin, so the
+ * runner's own cancel at the limit always comes first (ADR-0007).
+ */
+export const STATEMENT_TIMEOUT_MARGIN_MS = 5_000;
+
 export interface SchemaMigrationOptions {
   url: string;
   log: Logger;
@@ -82,12 +88,13 @@ async function cancelBackend(
 
 /**
  * The schema step (ADR-0007): on one dedicated connection with
- * `statement_timeout` = the step's limit, takes the schema advisory lock
- * (waiting as long as the limit allows), then sets `lock_timeout = 5s` and
- * runs Drizzle's migrator (all pending migrations in one transaction). On
- * the limit it cancels its query from a second connection, closes its own
- * (the transaction rolls back, the lock is released) and throws.
- * `statement_timeout` is the backstop if the process dies first.
+ * `statement_timeout` = the step's limit + 5 s, takes the schema advisory
+ * lock (waiting as long as the limit allows), then sets `lock_timeout = 5s`
+ * and runs Drizzle's migrator (all pending migrations in one transaction).
+ * On the limit it cancels its query from a second connection, closes its
+ * own (the transaction rolls back, the lock is released) and throws.
+ * `statement_timeout` is only the backstop if the process dies first: the
+ * margin makes the runner's cancel always fire before it.
  */
 export async function runSchemaMigrations({
   url,
@@ -110,7 +117,9 @@ export async function runSchemaMigrations({
       'SELECT pg_backend_pid() AS pid',
     );
     pid = rows[0]?.pid;
-    await client.query(`SET statement_timeout = ${String(limitMs)}`);
+    await client.query(
+      `SET statement_timeout = ${String(limitMs + STATEMENT_TIMEOUT_MARGIN_MS)}`,
+    );
     log.info({ limitMs }, 'schema migrations: waiting for the lock');
     await client.query('SELECT pg_advisory_lock($1)', [LOCK_KEYS.schema]);
     await client.query("SET lock_timeout = '5s'");
@@ -127,8 +136,8 @@ export async function runSchemaMigrations({
     try {
       outcome = await Promise.race([work, limit]);
     } catch (error) {
-      // statement_timeout equals the limit, so the server may end the
-      // query a moment before the timer fires: that is the limit too.
+      // The backstop fired first (the timer was held up for longer than
+      // the margin, e.g. a blocked event loop): that is the limit too.
       if (isQueryCanceled(error)) {
         throw new SchemaMigrationLimitError(limitMs, { cause: error });
       }

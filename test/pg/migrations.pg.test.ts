@@ -235,9 +235,13 @@ describe('AC-12: the runners', () => {
     const elapsed = Date.now() - started;
     expect(elapsed).toBeGreaterThanOrEqual(1_900);
     expect(elapsed).toBeLessThan(5_000);
-    await waitFor('the schema session to end', async () => {
-      return (await runnerSessions('schema')) === 0;
-    });
+    // Only the runner's cancel ends the lock wait this soon: its
+    // statement_timeout (limit + 5 s) would end it at about 7 s.
+    await waitFor(
+      'the schema session to end',
+      async () => (await runnerSessions('schema')) === 0,
+      1_000,
+    );
     expect(
       await count(
         "SELECT count(*)::int AS n FROM pg_tables WHERE tablename = 'booking'",
@@ -246,9 +250,9 @@ describe('AC-12: the runners', () => {
   });
 
   it('at the limit the query is cancelled on the server, not left to statement_timeout', async () => {
-    // The lock comes free after 1.5 s, so the slow migration starts then:
-    // its statement_timeout (3 s) would end it only at about 4.5 s, while
-    // the step's limit hits at 3 s.
+    // The lock comes free after 1.5 s, so the slow migration starts then,
+    // and the limit hits during it, not during the lock wait: its
+    // statement_timeout (3 s + 5 s) would end it only at about 9.5 s.
     const holder = await holdLock('schema');
     setTimeout(() => void holder.end(), 1_500);
 
