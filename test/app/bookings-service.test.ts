@@ -130,6 +130,7 @@ describe('R3: a request that lost the idempotency key to a parallel one', () => 
       status: 'RESERVED',
       seatIds: ['seat-a', 'seat-b', 'seat-c'],
       createdAt: new Date(NOW.getTime() - 1000),
+      cancelledAt: null,
     };
     // First lookup: the key is free. `save` then finds it taken by the
     // parallel request, and the second lookup returns that request's key.

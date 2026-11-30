@@ -87,7 +87,7 @@ From Lab 4 (ADR-0007). The image migrates the database itself on start, the same
 - Indexes created by index migrations are not declared in the Drizzle schema (`src/shared/db/schema/`), so `drizzle-kit` doesn't manage them; the table in [Data](#data) lists them.
 - Expand/contract: during a deploy the previous release still serves traffic, so a schema migration may add tables, columns (nullable or with a default) and constraints that the old code tolerates, but may not drop or rename anything the previous release uses. Removing comes in a later release.
 - Seed is a separate command (`npm run db:seed -- --yes`), never part of a migration and never run on start.
-- The migrations of Labs 2–3 (`drizzle/`) move to `migrations/schema/`.
+- The migrations of Labs 2–3 (formerly in `drizzle/`) are in `migrations/schema/`.
 
 ## Data
 

@@ -66,7 +66,7 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - `npm run test:func` — tests against the PostgreSQL test database
 - `npm run test:e2e` — E2E tests against a running server
 - `npm run db:migrate` — apply schema, data and index migrations to the database in `DATABASE_URL`, in that order, and wait for them (tests and local use; the image migrates itself on start)
-- `npm run db:seed -- --yes` — load `buildSeed(now)` into the database in `DATABASE_URL` (prints the host and database; refuses without `--yes`); the E2E step of `make test` passes `--yes`; on staging run by hand from my machine with the URL set for that one command (`$env:DATABASE_URL = "…"; npm run db:seed -- --yes; Remove-Item Env:DATABASE_URL`), never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to
+- `npm run db:seed -- --yes` — load `buildSeed(now)` into the database in `DATABASE_URL` (prints the host and database; refuses without `--yes`); the E2E step of `make test` passes `--yes`; on staging run by hand from my machine with the external URL (it needs `?sslmode=verify-full`) set for that one command (`$env:DATABASE_URL = "…"; npm run db:seed -- --yes; Remove-Item Env:DATABASE_URL`), never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to
 - `docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .` — build the image locally
 - `npm run format` — writes formatting fixes; for manual use only, never in hooks or CI
 

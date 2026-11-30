@@ -34,8 +34,14 @@ export const booking = pgTable(
     status: bookingStatus('status').notNull(),
     // From Clock, not a database default.
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    // Set on cancel, from Clock (Lab 4). Nullable with no default, so the
+    // previous release keeps working on the migrated table (expand, NFR-3).
+    // Not part of the API.
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
   },
   (t) => [
+    // booking(showtime_id) is built by an index migration
+    // (migrations/indexes/), not declared here (ADR-0007).
     // Target of booking_seat's composite FK.
     unique('booking_id_showtime_id_key').on(t.id, t.showtimeId),
     index('booking_user_id_created_at_idx').on(t.userId, t.createdAt),
