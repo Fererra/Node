@@ -46,3 +46,44 @@ I implemented PR 2 in three commits on `lab4-demo-migrations`. `npm run test:all
 
 - `docs/architecture.md:90` says the Labs 2–3 migrations "move to `migrations/schema/`", but that move has already happened.
 - The comment in `drizzle.config.ts` says migrations are applied by `npm run db:migrate`. Since Lab 4 the image also runs them on start. This is a code comment, not a doc.
+
+## PR 3: the backfill
+
+### Prompt
+
+> PR 2 is merged and deployed. Now implement PR 3 of spec 04 (Design: "PR 3") on the current branch lab4-backfill: one data migration, migrations/data/0000_backfill_booking_cancelled_at.sql, as ADR-0007 describes:
+>
+> UPDATE booking SET cancelled_at = created_at
+> WHERE id IN (SELECT id FROM booking WHERE status = 'CANCELLED' AND cancelled_at IS NULL LIMIT $1)
+>
+> No SKIP LOCKED. Tests: on a database with 5 cancelled bookings without cancelled_at and one with its own cancelled_at, batch size 2 changes the 5 rows in 3 batches, keeps the other one unchanged, and a rerun applies nothing. Same rules as before; don't push.
+
+### Answer
+
+I added the PR 3 data migration and its test in one commit, `d73dd6b feat(db): backfill cancelled_at for bookings cancelled before pr 2`, on `lab4-backfill`. `npm run test:all` passed first (93 PostgreSQL tests, 5 E2E). Nothing is pushed.
+
+**Migration:** `migrations/data/0000_backfill_booking_cancelled_at.sql` is the statement from ADR-0007, without `SKIP LOCKED`, plus a short comment at the top:
+
+```sql
+UPDATE booking SET cancelled_at = created_at
+WHERE id IN (SELECT id FROM booking WHERE status = 'CANCELLED' AND cancelled_at IS NULL LIMIT $1)
+```
+
+**Test:** `test/pg/backfill.pg.test.ts` runs the real `migrations/data/` folder with batch size 2 on a fresh temporary database with all schema migrations applied. The database has:
+
+- 5 cancelled bookings without `cancelled_at`;
+- 1 cancelled booking with its own `cancelled_at`;
+- 1 reserved booking, an extra case I added.
+
+The test checks that:
+
+- the run reports batches `[2, 2, 1, 0]`, so the 5 rows change in 3 batches and the fourth changes nothing;
+- each of the 5 now has `cancelled_at` equal to its `created_at`;
+- the booking with its own time keeps it, and the reserved one stays null;
+- a rerun applies nothing and changes no rows, and the journal has the migration once.
+
+**Also changed:** I removed `migrations/data/.gitkeep`, as I did for `indexes/` in PR 2.
+
+The real checks on staging are still for you to run under AC-5: `psql` before and after, and the logs of two starts.
+
+I found nothing wrong in the docs for this step.
