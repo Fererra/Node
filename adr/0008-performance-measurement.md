@@ -38,7 +38,7 @@ Lab 5 (spec `specs/05-performance.md`) asks for bottlenecks found from measureme
 ### Profiler
 
 - **C1: Node's built-in `--cpu-prof`, plus a preload (`--import`) that samples event loop delay (`perf_hooks`), process CPU and memory, times waits for a database connection at `pool.connect`, and wraps `pg.Client.prototype.query` to time every statement, attribute it to a module by the table it touches, and record it with its values.**
-  - A query belongs to the module that owns the first table after `FROM`, `INTO`, `UPDATE` or `DELETE FROM` (`src/shared/db/schema/<module>.ts`). The `infrastructure-only-own-schema` rule guarantees that this is the module whose repository sent it. Transaction-control statements count for the module of the other queries in their transaction, or for a separate bucket. A stack trace wouldn't work: under load `pg-pool` runs the query from another request's release callback, so the stack belongs to the wrong request; awaited Drizzle builders may also lose the repository frame.
+  - A query belongs to the module that owns the first table after `FROM`, `INTO`, `UPDATE` or `DELETE FROM` (`src/shared/db/schema/<module>.ts`). The `infrastructure-only-own-schema` rule guarantees that this is the module whose repository sent it. Transaction-control statements count for the module of the first other statement after `BEGIN` on the same connection (the module whose service opened the transaction), or for a separate bucket. A stack trace wouldn't work: under load `pg-pool` runs the query from another request's release callback, so the stack belongs to the wrong request; awaited Drizzle builders may also lose the repository frame.
   - Pros: part of Node 26, no dependency in the app; the `.cpuprofile` opens in Chrome DevTools and speedscope; database time per module without changing the production code and without a stack trace per query.
   - Cons: the summary (top functions by module, CPU against wall time) and the preload are our own small scripts; the profiler adds overhead, so profile latencies are not comparable with load runs.
 - **C2: clinic.js (doctor, flame).**
@@ -59,7 +59,7 @@ A1 + B1 + C1 + D1.
 - `make load` runs each step (10, 50, 100 virtual users) as its own k6 run, with 30 s of warm-up and 2 measured minutes, three repeats, and three premiere runs over 5 premiere showtimes. A report script turns the k6 JSON into the report with medians, spreads, targets and the environment, including `/version`, the pool size and the PostgreSQL settings, and checks the threshold of the fixed bottleneck on the median of the three repeats. If the tree has changes, the short SHA gets `-dirty` both in the image tag and in `GIT_SHA`, so `/version` shows it.
 - `make profile` runs the 50-user step against the same image and limits, with `--cpu-prof` into a mounted directory and the preload mounted under `/app/perf`; it reports CPU and database time per module per request, with `COMMIT` time on its own line.
 - `perf:explain` captures the queries of the fixed visit through the preload, recreates the database and replays them as plans in one rolled-back transaction, without the visit's own transaction-control statements.
-- `npm run perf:load -- --target=staging` is the read-only control run: 10 virtual users for 1 minute, the first (waking) request not counted.
+- `npm run perf:load -- --target=staging` is the read-only control run against `STAGING_URL`: 10 virtual users for 1 minute, the first (waking) request not counted.
 - The pool size becomes configurable (`DB_POOL_MAX`, default 10 as now), so it can be recorded and, if it is the bottleneck, changed.
 
 ## Consequences
@@ -73,4 +73,4 @@ A1 + B1 + C1 + D1.
 - Bad: three small scripts to maintain: the k6 report, the profile summary and the preload.
 - Bad: attributing a query by its first table depends on the ownership rule; a query that joins another module's table would count for the module of its first table, which the rule forbids anyway.
 - Bad: the plans come from single queries, not from the mix under load; if they disagree with the load results, D2 is the next step.
-- Bad: a full `make load` takes about 40 minutes (three repeats of three steps, three premiere runs, app restarts between them).
+- Bad: a full `make load` takes about 30 minutes (three repeats of three steps, three premiere runs, app restarts between them).
