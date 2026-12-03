@@ -92,4 +92,11 @@ export default tseslint.config(
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  {
+    // k6 scenarios (spec 05 FR-2) run in k6's runtime, with its globals.
+    files: ['perf/*.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', __VU: 'readonly', open: 'readonly' },
+    },
+  },
 );
