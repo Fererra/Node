@@ -13,6 +13,10 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
+    // Tests import the perf scripts (scripts/perf/*.mjs) and get their
+    // JSDoc types; the scripts themselves are not type-checked.
+    "allowJs": true,
+    "checkJs": false,
     "noEmit": true
   },
   "include": ["src", "test", "*.config.ts"]
