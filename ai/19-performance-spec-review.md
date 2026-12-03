@@ -99,3 +99,129 @@ I've reviewed both documents against the code and the assignment, and changed no
 6. **`/version`:** should it expose anything new (for example the library's version), or just stay as the SHA of the measured instance?
 7. **Data dates:** do you prefer data generated relative to "now" and regenerated or reset before every run, or absolute dates with the app clock pinned? The second makes it unlike production.
 8. **Profile run:** inside the limited container or on host Node? I recommend the container with a mounted `--cpu-prof-dir`, for comparability.
+
+## Prompt 2
+
+> My answers:
+>
+> Q1 (1.1): Lighthouse stays "not applicable": there is no UI, and Lighthouse on an empty page would measure nothing. The spec says so openly; I'll confirm with the instructor and add a minimal page only if required.
+> Q2 (1.5): The top bottleneck is fixed if it lies in the moved module or its queries, and protected: a k6 threshold on its endpoint in make load and a test that fails if the cause returns. The second and third are fixed if cheap, otherwise future work. New FR-10.
+> Q3 (2.1): Targets are reference values with a met / not met column; the baseline may miss them. make load fails only if a run breaks (k6 error, > 1 % unexpected statuses) or, after the fix, if the protecting threshold is not met.
+> Q4 (1.6): Only the extracted module gets its implementations from the app; the others keep their index.ts choice (out of scope).
+> 1.7: Problem fixed.
+> Q5 (2.8): psql from my machine before and after (read-only), plus the k6 summary showing only GETs.
+> Q6 (1.8, 3.12): /version stays the SHA; a dirty tree gives <sha>-dirty, marked in the report; baseline and after must be from a clean tree.
+> Q7 (4.1, 4.2, 4.4): Dates relative to the run: 30 days back and 30 ahead (3 000 showtimes). perf:data builds cinema_perf_template; the perf database is recreated from it before every repeat and before the premiere run. Checksum without dates.
+> 4.3: 1–4 seats per booking (30/45/15/10 %), at most 90 % of a showtime taken, about 39 % overall; one empty future showtime for the premiere.
+> 4.5, 4.6: A visit flow with probabilities instead of a weighted mix, seats from the last seat map, cancel only own RESERVED future bookings from /me/bookings, a unique Idempotency-Key per POST, 1 ± 0.5 s pauses; the report records the actual mix.
+> 4.7: Premiere: 100 VUs, 60 s, 2 random free seats from the map; 201/409 counts, both latencies and the sell-out time.
+> 4.8: 10 % of users make half of the bookings.
+> 4.9: The staging run discovers movies and showtimes through the API and uses the seed users; the first request is not counted.
+> 4.10, 3.5: A Compose profile perf: app 1 CPU / 512 MB, its own PostgreSQL 2 CPU / 1 GB, k6 (pinned), one network; no --network host. PostgreSQL settings recorded.
+> Q8 (3.6): The profile runs in the same image and limits, --cpu-prof into a mounted directory.
+> 3.7: A preload (--import), only for make profile, times pool.connect, samples waitingCount, event loop delay, CPU and memory; no production code change.
+> 3.8: DB_POOL_MAX from env, default 10, recorded.
+> 3.9: Queries captured from the logQuery hook during one visit; writes inside BEGIN … ROLLBACK.
+> 3.10: npm run perf:load -- --target=staging.
+> 3.11: One k6 run per step (30 s warm-up + 2 min), summaryTrendStats with p(50), p(95), p(99), max; pinned image tag in the report.
+> 3.1–3.3: New FR-9: deps:check scans src and packages with rules for the package; the Dockerfile builds the workspace; tsconfig, Vitest, coverage thresholds and Stryker cover the package; AC-8 checks the image job.
+> 2.5, 2.6: FR-7 now has per-request metrics, attribution rules (route owner, file path, repository) and a selection rule with a tie-break.
+> 2.2, 2.3: NFR-1 "same shape" = the same top 3 and slowest endpoint in every repeat; NFR-2 records host CPU load.
+> 2.7: AC-9 compares p50, p95 and RPS per endpoint at 50 VUs with a tolerance of max(spread, 10 %).
+> 1.2–1.4, 2.4: New AC-10 (audit against after numbers), AC-11 (ADR-0009 cites the numbers), AC-12 (DEFENSE), AC-13 (NFR-6).
+> ADR-0008: Decision updated (Compose profile, template reset, steps and premiere, preload, query capture, DB_POOL_MAX, staging); the "CI-like" driver replaced with "Windows and Linux with only Docker and Node"; the report script and the run time added to Consequences.
+>
+> Files updated locally, not committed: specs/05-performance.md, adr/0008-performance-measurement.md. Re-read them against my answers, the code and the assignment. Anything unresolved or contradictory? Do not change any files.
+
+## Answer 2
+
+Most of your answers are in the spec and ADR-0008 correctly. I found 5 problems that would break or distort the plan, and some smaller wording gaps. I didn't change any files.
+
+### Matches your answers
+
+Q1–Q8 and points 1.7, 2.2–2.7, 3.1–3.11 and 4.1–4.10 are all reflected in the text. I recomputed two of the numbers:
+
+- **Visit mix:** 1 + 1 + 1.5 + 0.32 + 0.2 + 0.08 = 4.1 requests per visit, which gives 24 / 24 / 37 / 8 / 5 / 2 %. That matches the stated mix.
+- **Occupancy:** 85 000 reserved bookings × 2.05 seats on average = 174 250 seats out of 450 000 slots, or 38.7 %. That matches "about 39 %".
+
+### Real problems
+
+1. **The library can't import `src/shared`, but every module uses it.** The bookings application imports `shared/errors` (`AppError`, `NotFoundError`, `UnauthorizedError`), `shared/context` (the current user, read implicitly from the request context), `shared/kernel/*`, `clock`, `logger` and `unit-of-work` (`src/modules/bookings/application/bookings.service.ts:2-12`, `errors.ts:1`).
+   - FR-8 (`specs/05-performance.md:55`) lists only storage, transactions, clock, logger and other modules.
+   - NFR-3 (`:65`) doesn't say whether `src/shared` counts as "the app".
+   - **Errors:** `src/app/error-handler.ts:3` maps errors by `AppError`. If the package declares its own errors, the handler needs a typed way to recognise them, such as an exported error base class or a `code` field in the contract.
+   - **Request context:** the current user comes from the request context, not a parameter. It has to become an explicit port or an argument, or the "dependencies through DI" claim isn't true.
+   - **Kernel helpers:** they need either copying into the package or a small shared package of their own.
+
+   The spec should decide all three.
+
+2. **NFR-4 "exported interfaces and types only" contradicts FR-8.** FR-8 needs an exported factory function. The module today also exports error classes, which are runtime values (`src/modules/bookings/index.ts:16-21`). Suggested wording: "the public API is typed (factory, error classes, interfaces, types); no `any` in it".
+
+3. **FR-5's query capture doesn't work as written.**
+   - `logQuery(query)` drops the parameters (`src/shared/db/database.ts:53-54`), so there's nothing to `EXPLAIN` with real values.
+   - The image logs at a fixed `info` level (`src/app/main.ts:11`, `src/app/logger.ts:28`), and there is no `LOG_LEVEL` env, so debug query logs never appear in the measured image.
+
+   Either way, that means changing the production code. The clean fix fits your preload approach: have the profile preload also wrap `pg.Client.prototype.query`, which sees the SQL text and its values, and record the queries during one visit.
+
+4. **The premiere run sells out in the first seconds, then has nothing to do.** 150 seats at 2 per booking is 75 bookings. 100 VUs get through that in about a second, and for the remaining ~59 s "2 random free seats from the map" has no free seats to pick (`:36`). The spec has to say what a VU does then. Options:
+   - stop at sell-out;
+   - keep booking random seats and get 409s;
+   - move to the next of several empty premiere showtimes.
+
+   The third gives more than one sample. It's also a single run with no spread, yet FR-7 uses its errors as one of the four criteria (`:53`). Since the reset is cheap, three premiere repeats would give it a spread like everything else.
+
+5. **Background index builds can hit the measurement.** The image runs data and index migrations in the background after it starts listening (`src/app/main.ts:1-4`). `booking_showtime_id_idx` is an index migration (`migrations/indexes/0000_booking_showtime_id_idx.sql`). FR-1 says only "migrates" (`:45`). If the template doesn't have all three kinds applied (schema, data, indexes), the app builds the index `CONCURRENTLY` during the warm-up or the measured minutes. FR-1 should say "all three kinds".
+
+### Contradictions and gaps
+
+6. **FR-10 vs AC-9.** FR-10 fixes the top bottleneck only "if it lies in the moved module or in its queries" (`:57`). AC-9 always requires "the fixed bottleneck is better" (`:84`). The plausible top bottleneck is the pool (`DB_POOL_MAX`, shared code), which is not in the module. The spec doesn't say what happens to FR-10 and AC-9 in that case.
+
+7. **`DB_POOL_MAX` is only in the ADR.** It appears in the Decision (`adr/0008-performance-measurement.md:62`) but in no FR. That production config change also sits awkwardly with the ADR's driver "doesn't change the production code for measuring" (`:16`). Add it to the spec, for example as part of FR-3 or FR-10, with a test in `config.test.ts`. Also make the driver say "no measuring code" rather than "no change".
+
+8. **"Unexpected statuses" isn't defined for the typical scenario.** `make load` fails on more than 1 % of them (`:47`). The typical scenario can legitimately get:
+   - `409` when two VUs pick the same seat from stale maps;
+   - `422 SHOWTIME_STARTED` when a showtime starts during the 30-minute run (about 2 per hour start, with 10 halls × 5 per day);
+   - `404` on cancel, if a booking was already cancelled.
+
+   List the expected statuses per endpoint per scenario.
+
+9. **The k6 threshold from FR-10 has no value.** Is it the target, or the baseline minus the improvement? Also, once the threshold is in the scripts, re-running the baseline commit's measurement with the new scripts would fail. That's fine, but say that the baseline is measured before the threshold exists.
+
+10. **AC-2's "top 3 the same in every repeat" can't be computed from one repeat.** The top 3 bottlenecks combine load, profile and EXPLAIN, and only the load test repeats. Define it as "the top 3 endpoints by p95 at 50 VUs". Also say what happens when two endpoints are within the spread of each other; as written, noise would fail the AC.
+
+11. **Two URLs for the perf database.** `perf:data` runs on the host, and the app runs in the Compose network, so the perf PostgreSQL needs a published host port (not 55432, which the dev database uses) for `PERF_DATABASE_URL`, plus a service-name URL for the app. The spec names neither.
+    - Recreating the database while the app holds pool connections needs `DROP DATABASE … WITH (FORCE)` or an app restart before each repeat.
+    - A restart resets JIT warmth, which the 30 s warm-up then covers.
+
+    Say which.
+
+12. **Workspaces in the Docker runtime stage.** With workspaces, `node_modules/<package>` is a symlink to `packages/<name>`. The runtime stage copies only `node_modules` and `dist` (`Dockerfile:27-30`), so the app would crash at the first import. FR-9's "the Dockerfile builds the workspace" (`:56`) should also say the runtime stage contains the package's `dist` and `package.json`.
+
+13. **The preload in the image.**
+    - A preload mounted outside `/app` can't resolve the bare `import 'pg'`. Mount it under `/app`, or use `createRequire('/app/')`.
+    - The mounted profile directory must be writable by the `node` user (uid 1000) on Linux.
+    - The profiler and the preload add overhead, so the profile run's latencies shouldn't be compared with `make load`. The spec should say so.
+
+14. **The generated data has no idempotency keys.** Real data would have about 100 000 `idempotency_key` rows, one per booking. Without them the `claimKey` insert and its PK index are cheaper than in reality (`src/modules/bookings/infrastructure/drizzle-bookings.repository.ts:49-61`). Two generator constraints are also missing: cancelled bookings need `cancelled_at` between `created_at` and `starts_at`, and the split of bookings between past and future showtimes isn't stated.
+
+15. **FR-7's criteria favour bookings.**
+    - Only bookings routes are hit in the premiere run (seat map and `POST /bookings`), so "errors under premiere" can only ever point at bookings.
+    - "p95 against the target" is undefined for modules without routes (`seats`, `users`).
+
+    Say how the rule treats a criterion a module can't have.
+
+16. **One after run mixes the move and the fix** (FR-11, `:58`). You can't show the move alone didn't regress anything. Measuring once after the move and before the fix would make the AC-10 audit cleaner. This is optional.
+
+### Smaller points
+
+- AC-9 should also require a clean tree. Only AC-2 says it (`:77`).
+- `-dirty` needs new code: `scripts/git-sha.mjs` and the CI build pass only the bare SHA. Specify where it's computed (the `perf:load` script passing `GIT_SHA` to the build).
+- The ADR is still "accepted" after these changes. Its Decision doesn't mention the failure rule or the FR-10 threshold; that's fine at ADR level.
+
+### Questions
+
+1. Should `src/shared` (errors, context, kernel) move into a small shared package, be copied into the library, or be replaced by ports? This decides most of ADR-0009.
+2. If the top bottleneck is the pool size or something else outside the module, does FR-10 fix it anyway, or do AC-9 and the threshold apply to the top bottleneck inside the module?
+3. Premiere after sell-out: stop, keep getting 409s, or several premiere showtimes? And should the premiere run have three repeats?
+4. Query capture: is the preload wrapping `pg.Client.prototype.query` acceptable, or do you prefer a `LOG_LEVEL` env plus logging the parameters (a production change)?
+5. Before each repeat: restart the app, or `DROP DATABASE … WITH (FORCE)` under a running app?
