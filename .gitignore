@@ -5,3 +5,7 @@ coverage/
 .env
 *.pdf
 .stryker-tmp/
+# Spec 05 NFR-6: raw k6 output, CPU profiles and preload records stay
+# local; only the summaries in docs/perf/ are committed.
+perf/out/
+*.cpuprofile
