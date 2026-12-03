@@ -351,3 +351,44 @@ Almost ready. Your seven answers are all in the spec and ADR-0008, and I found n
 - **The rest:** the earlier rounds still hold, and every assignment item still maps to an FR or AC.
 
 Once 1–3 are in the spec (and 4–5 if you want them), the spec is ready for implementation. For 1, the table-ownership rule should replace the stack-trace wording in FR-4, FR-7, AC-3 and ADR C1.
+
+## Prompt 5
+
+> My answers:
+>
+> 1: Attribution by table instead of stack trace: the first table after FROM / INTO / UPDATE / DELETE FROM -> the module that owns it (src/shared/db/schema/<module>.ts); the infrastructure-only-own-schema rule makes that the module whose repository sent it. Queries are timed at Client.query, so connection wait stays separate. In FR-4, FR-7, AC-3 and ADR C1 (with why a stack trace wouldn't work).
+> 2: The captured queries are replayed in their original order inside one transaction, rolled back at the end (FR-5, AC-4, ADR D1).
+> 3: An exports "source" condition pointing to the TypeScript sources, used by tsconfig (customConditions), Vitest, dependency-cruiser (conditionNames) and Stryker; Node at runtime uses "default" (dist). So typecheck, deps:check and the tests work on a clean checkout before anything is built (FR-9, AC-8).
+> 4: New "Tolerance" section: max(the baseline spread in ms, 10 % of the baseline median); FR-10 and AC-9 refer to it.
+> 5: The threshold is checked by the report script on the median p95 of the three repeats, not by k6 per repeat (FR-3, FR-10, ADR Decision and Consequences).
+>
+> Files updated locally, not committed: specs/05-performance.md, adr/0008-performance-measurement.md. Re-read them against my answers, the code and the assignment. Anything unresolved or contradictory? If not, say the spec is ready for implementation. Do not change any files.
+
+## Answer 5
+
+Not quite. All five answers are in the spec and ADR-0008, and nothing contradicts them. Two details still break the new mechanisms, though, plus one wording point. Fix the first two and the spec is ready for implementation. I didn't change any files.
+
+### Must fix
+
+1. **`BEGIN`, `COMMIT` and `ROLLBACK` go through `Client.query` too.** Every booking and cancellation runs in a unit of work, so the preload also captures and times those statements. They have no table, which causes two problems:
+   - **Attribution (FR-4, `specs/05-performance.md:64`):** a `COMMIT` with its WAL flush is real database time, and for writes it can be a large share. As written, it belongs to no module. Say that a statement without a table counts for the module of the other queries in the same transaction, or goes into a separate "transaction control" bucket that the summary shows.
+   - **Replay (FR-5, `:65`; ADR D1, `adr/0008-performance-measurement.md:50`):** replaying "the captured queries in their original order" inside one transaction would replay the visit's own `COMMIT`. That ends the outer transaction early, the later writes are committed for real, and the final `ROLLBACK` does nothing. Say that the replay skips transaction-control statements (`BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`).
+
+2. **The `"source"` condition breaks the app build** (FR-9, `:79`). `tsconfig.build.json` extends `tsconfig.json`, so it inherits `customConditions: ["source"]`. `tsc -p tsconfig.build.json` would then resolve the packages to their `.ts` sources and pull them into the build. With `rootDir: "src"` that's an error ("not under rootDir"), and even without it the packages would be compiled into the app's `dist`. Say that:
+   - the build tsconfig resets `customConditions` to `[]`, so it uses the packages' `.d.ts` files;
+   - the packages are built before the app, in `npm run build`, in `check` (where `build` runs last) and in the Dockerfile's build stage;
+   - the E2E server in `test-all` runs `dist` and resolves `"default"`, so this order matters there too.
+
+### Wording
+
+3. **ADR C1 states my guess as fact** (`adr/0008-performance-measurement.md:41`). The `pg-pool` part is solid: under load, the query runs from another request's release callback. "Awaited Drizzle builders lose the repository frame" is what I expected, but I didn't verify it. Either check it once, or write "may lose". The `pg-pool` reason alone is enough for the decision.
+
+### Checked and consistent
+
+- **Table attribution:** Drizzle's `SELECT` with the `array_agg` subquery has `booking_seat` as its first `FROM`, but both tables belong to bookings, so the result is the same. Timing at `Client.query` keeps the connection wait separate.
+- **Replay transaction:** a single rolled-back transaction lets the cancellation see the booking. The deferred FK on `idempotency_key` is never checked, which is fine for the plans.
+- **Tolerance:** the new section is used the same way in FR-10, AC-9 and the threshold. The threshold is checked on the median by the report script, and FR-3, FR-10 and the ADR agree.
+- **Source condition elsewhere:** tsconfig (`customConditions` works with `NodeNext`), dependency-cruiser's `conditionNames`, Vitest and Stryker (through its Vitest runner), and AC-8 on a clean checkout. One implementation note: in Vitest, setting `resolve.conditions` replaces the default conditions, so list them alongside `"source"`.
+- **Earlier rounds:** everything still holds, and every assignment item maps to an FR or AC.
+
+Once 1 and 2 are in (and 3 if you want it), the spec is ready for implementation.
