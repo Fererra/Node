@@ -27,7 +27,8 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:all": "node scripts/test-all.mjs",
     "mutation": "stryker run",
-    "perf:data": "npm run build && node scripts/perf/data.mjs"
+    "perf:data": "npm run build && node scripts/perf/data.mjs",
+    "perf:load": "npm run build && node scripts/perf/load.mjs"
   },
   "lint-staged": {
     "*": "prettier --check --ignore-unknown",

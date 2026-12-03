@@ -215,3 +215,9 @@ export function parseArgs(/** @type {string[]} */ argv) {
   }
   return args;
 }
+
+/** How this script was started, for the report: `npm run <script> -- …`. */
+export function commandLine(/** @type {string} */ script) {
+  const args = process.argv.slice(2);
+  return `npm run ${script}${args.length ? ` -- ${args.join(' ')}` : ''}`;
+}
