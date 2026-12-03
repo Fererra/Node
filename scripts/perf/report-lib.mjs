@@ -1,0 +1,310 @@
+// The numbers of the load report (spec 05 FR-3, "Targets", "Tolerance",
+// FR-10; ADR-0008), from k6 summary JSON (handleSummary data). Pure
+// functions, tested on a fixed fixture in scripts/perf/report-lib.test.mjs.
+
+export const ENDPOINTS = [
+  'GET /movies',
+  'GET /movies/:id/showtimes',
+  'GET /showtimes/:id/seats',
+  'POST /bookings',
+  'POST /bookings/:id/cancel',
+  'GET /me/bookings',
+];
+
+/** Spec 05 "Targets": p95 at 50 virtual users, in ms; cancel has none. */
+export const TARGET_STEP = 50;
+export const TARGETS = /** @type {Record<string, number | undefined>} */ ({
+  'GET /movies': 200,
+  'GET /movies/:id/showtimes': 200,
+  'GET /showtimes/:id/seats': 200,
+  'GET /me/bookings': 200,
+  'POST /bookings': 500,
+});
+
+/** A run is broken above this share of unexpected statuses (FR-3). */
+export const MAX_UNEXPECTED = 0.01;
+
+/** The stats of one endpoint, as read from a summary. */
+export const STATS = /** @type {const} */ ([
+  'p50',
+  'p95',
+  'p99',
+  'max',
+  'rps',
+  'unexpected',
+]);
+
+/**
+ * @typedef {{ p50: number, p95: number, p99: number, max: number, count: number, rps: number, unexpected: number }} EndpointStats
+ * @typedef {{ metrics: Record<string, { values: Record<string, number> } | undefined> }} Summary
+ */
+
+/** @param {Summary} summary @param {string} name */
+function values(summary, name) {
+  return summary.metrics[name]?.values;
+}
+
+/**
+ * Per-endpoint stats of the scenario `scenario` of one k6 run; `seconds`
+ * is the measured duration (requests per second = count / seconds).
+ * Endpoints without requests are left out.
+ *
+ * @param {Summary} summary
+ * @param {{ scenario: string, seconds: number, endpoints?: string[] }} options
+ * @returns {Record<string, EndpointStats>}
+ */
+export function endpointStats(
+  summary,
+  { scenario, seconds, endpoints = ENDPOINTS },
+) {
+  /** @type {Record<string, EndpointStats>} */
+  const out = {};
+  for (const endpoint of endpoints) {
+    const tags = `{scenario:${scenario},endpoint:${endpoint}}`;
+    const duration = values(summary, `http_req_duration${tags}`);
+    const reqs = values(summary, `http_reqs${tags}`);
+    const unexpected = values(summary, `unexpected${tags}`);
+    const count = reqs?.count ?? 0;
+    if (!duration || count === 0) continue;
+    out[endpoint] = {
+      p50: duration['p(50)'] ?? NaN,
+      p95: duration['p(95)'] ?? NaN,
+      p99: duration['p(99)'] ?? NaN,
+      max: duration.max ?? NaN,
+      count,
+      rps: count / seconds,
+      unexpected: unexpected?.rate ?? 0,
+    };
+  }
+  return out;
+}
+
+/**
+ * The share of unexpected statuses over all requests of `scenario`, and
+ * whether that breaks the run (more than 1 %).
+ *
+ * @param {Summary} summary
+ * @param {string} scenario
+ */
+export function unexpectedShare(summary, scenario) {
+  const share = values(summary, `unexpected{scenario:${scenario}}`)?.rate ?? 0;
+  return { share, broken: share > MAX_UNEXPECTED };
+}
+
+/** The request mix: each endpoint's share of all requests, in %. */
+export function requestMix(/** @type {Record<string, EndpointStats>} */ stats) {
+  const total = Object.values(stats).reduce((sum, s) => sum + s.count, 0);
+  /** @type {Record<string, number>} */
+  const mix = {};
+  for (const [endpoint, s] of Object.entries(stats)) {
+    mix[endpoint] = total === 0 ? 0 : (s.count / total) * 100;
+  }
+  return mix;
+}
+
+/** The median; the mean of the middle two for an even count. */
+export function median(/** @type {number[]} */ list) {
+  if (list.length === 0) return NaN;
+  const sorted = [...list].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? /** @type {number} */ (sorted[mid])
+    : /** @type {number} */ (
+        sorted[mid - 1] + /** @type {number} */ (sorted[mid])
+      ) / 2;
+}
+
+/** The spread of repeats: min, max and its width (max - min). */
+export function spread(/** @type {number[]} */ list) {
+  if (list.length === 0) return { min: NaN, max: NaN, width: NaN };
+  const min = Math.min(...list);
+  const max = Math.max(...list);
+  return { min, max, width: max - min };
+}
+
+/**
+ * Spec 05 "Tolerance": max(the baseline spread in ms, 10 % of the
+ * baseline median).
+ *
+ * @param {{ median: number, spread: { width: number } }} baseline
+ */
+export function tolerance(baseline) {
+  return Math.max(baseline.spread.width, 0.1 * baseline.median);
+}
+
+/**
+ * @typedef {{ median: number, spread: { min: number, max: number, width: number }, repeats: number[] }} Aggregate
+ */
+
+/**
+ * Median and spread of every stat over the repeats of one step.
+ *
+ * @param {Record<string, EndpointStats>[]} repeats
+ * @returns {Record<string, Record<(typeof STATS)[number], Aggregate>>}
+ */
+export function aggregate(repeats) {
+  /** @type {Record<string, Record<string, Aggregate>>} */
+  const out = {};
+  for (const endpoint of ENDPOINTS) {
+    const present = repeats
+      .map((r) => r[endpoint])
+      .filter((s) => s !== undefined);
+    if (present.length === 0) continue;
+    /** @type {Record<string, Aggregate>} */
+    const stats = {};
+    for (const stat of STATS) {
+      const list = present.map((s) => s[stat]);
+      stats[stat] = {
+        median: median(list),
+        spread: spread(list),
+        repeats: list,
+      };
+    }
+    out[endpoint] = stats;
+  }
+  return /** @type {Record<string, Record<(typeof STATS)[number], Aggregate>>} */ (
+    out
+  );
+}
+
+/**
+ * Spec 05 "Targets" at 50 virtual users: the median p95 of each endpoint
+ * against its target, and no unexpected statuses in any repeat.
+ *
+ * @param {ReturnType<typeof aggregate>} step50
+ */
+export function targets(step50) {
+  return ENDPOINTS.map((endpoint) => {
+    const stats = step50[endpoint];
+    const target = TARGETS[endpoint];
+    const p95 = stats?.p95.median ?? NaN;
+    const unexpectedMax = stats?.unexpected.spread.max ?? NaN;
+    return {
+      endpoint,
+      target,
+      p95,
+      p95Met: target === undefined ? undefined : p95 < target,
+      noUnexpected: unexpectedMax === 0,
+    };
+  });
+}
+
+/**
+ * The endpoints of one repeat ordered by p95, slowest first (NFR-1: the
+ * top 3 at 50 virtual users should be the same in every repeat).
+ *
+ * @param {Record<string, EndpointStats>} stats
+ */
+export function byP95(stats) {
+  return Object.entries(stats)
+    .sort(([, a], [, b]) => b.p95 - a.p95)
+    .map(([endpoint, s]) => ({ endpoint, p95: s.p95 }));
+}
+
+/**
+ * Whether the top 3 by p95 are the same in every repeat, counting
+ * endpoints whose p95 values are within each other's spread as tied.
+ *
+ * @param {Record<string, EndpointStats>[]} repeats
+ * @param {ReturnType<typeof aggregate>} aggregated
+ */
+export function sameTop3(repeats, aggregated) {
+  const tops = repeats.map((r) =>
+    byP95(r)
+      .slice(0, 3)
+      .map((e) => e.endpoint),
+  );
+  const overlaps = (/** @type {string} */ a, /** @type {string} */ b) => {
+    const x = aggregated[a]?.p95.spread;
+    const y = aggregated[b]?.p95.spread;
+    return (
+      x !== undefined && y !== undefined && x.min <= y.max && y.min <= x.max
+    );
+  };
+  const first = tops[0] ?? [];
+  const same = tops.every((top) =>
+    top.every(
+      (endpoint) =>
+        first.includes(endpoint) || first.some((f) => overlaps(f, endpoint)),
+    ),
+  );
+  return { tops, same };
+}
+
+/**
+ * @typedef {{ endpoint: string, step: number, baselineMedianP95: number, tolerance: number }} Threshold
+ */
+
+/**
+ * The threshold of FR-10, from a baseline report's JSON (report.json):
+ * the median p95 of the three repeats must be below the baseline median
+ * p95 minus the tolerance.
+ *
+ * @param {{ endpoint: string, step: number }} config
+ * @param {{ steps: Record<string, ReturnType<typeof aggregate>> }} baselineReport
+ * @returns {Threshold}
+ */
+export function thresholdFromBaseline(config, baselineReport) {
+  const stats =
+    baselineReport.steps[String(config.step)]?.[config.endpoint]?.p95;
+  if (!stats) {
+    throw new Error(
+      `the baseline has no p95 for ${config.endpoint} at ${String(config.step)} virtual users`,
+    );
+  }
+  return {
+    endpoint: config.endpoint,
+    step: config.step,
+    baselineMedianP95: stats.median,
+    tolerance: tolerance(stats),
+  };
+}
+
+/**
+ * Checks the FR-10 threshold on this run's medians. `undefined` while no
+ * threshold is configured (before the fix).
+ *
+ * @param {Record<string, ReturnType<typeof aggregate>>} steps
+ * @param {Threshold | undefined} threshold
+ */
+export function checkThreshold(steps, threshold) {
+  if (!threshold) return undefined;
+  const limit = threshold.baselineMedianP95 - threshold.tolerance;
+  const p95 =
+    steps[String(threshold.step)]?.[threshold.endpoint]?.p95.median ?? NaN;
+  return { ...threshold, limit, p95, met: p95 < limit };
+}
+
+/**
+ * The premiere numbers of one run: counts and latency of 201 and 409,
+ * and when each premiere was first seen sold out (ms from the start).
+ *
+ * @param {Summary} summary
+ * @param {number} premieres
+ */
+export function premiereStats(summary, premieres) {
+  /** @param {number} status */
+  const byStatus = (status) => {
+    const v = values(
+      summary,
+      `http_req_duration{scenario:premiere,endpoint:POST /bookings,status:${String(status)}}`,
+    );
+    return {
+      count: v?.count ?? 0,
+      p50: v?.['p(50)'] ?? NaN,
+      p95: v?.['p(95)'] ?? NaN,
+      p99: v?.['p(99)'] ?? NaN,
+      max: v?.max ?? NaN,
+    };
+  };
+  const soldOutMs = Array.from({ length: premieres }, (_, i) => {
+    const v = values(summary, `premiere_sold_out{premiere:${String(i + 1)}}`);
+    return v && (v.count ?? 0) > 0 ? (v.min ?? NaN) : null;
+  });
+  return {
+    created: byStatus(201),
+    taken: byStatus(409),
+    soldOutMs,
+    unexpected: unexpectedShare(summary, 'premiere'),
+  };
+}

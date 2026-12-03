@@ -1,0 +1,98 @@
+{
+  "metrics": {
+    "http_req_duration{scenario:premiere,endpoint:POST /bookings,status:201}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 30,
+        "p(95)": 120,
+        "p(99)": 200,
+        "max": 350,
+        "min": 1,
+        "avg": 30,
+        "count": 375
+      }
+    },
+    "http_req_duration{scenario:premiere,endpoint:POST /bookings,status:409}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 25,
+        "p(95)": 90,
+        "p(99)": 150,
+        "max": 260,
+        "min": 1,
+        "avg": 25,
+        "count": 140
+      }
+    },
+    "unexpected{scenario:premiere}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.02,
+        "passes": 0,
+        "fails": 0
+      }
+    },
+    "premiere_sold_out{premiere:1}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 4200,
+        "max": 5100,
+        "count": 30,
+        "p(50)": 4300,
+        "p(95)": 5000,
+        "p(99)": 5080,
+        "avg": 4400
+      }
+    },
+    "premiere_sold_out{premiere:2}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 8100,
+        "max": 9000,
+        "count": 30,
+        "p(50)": 8200,
+        "p(95)": 8900,
+        "p(99)": 8980,
+        "avg": 8300
+      }
+    },
+    "premiere_sold_out{premiere:3}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 12500,
+        "max": 13400,
+        "count": 30,
+        "p(50)": 12600,
+        "p(95)": 13300,
+        "p(99)": 13380,
+        "avg": 12700
+      }
+    },
+    "premiere_sold_out{premiere:4}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 16900,
+        "max": 17800,
+        "count": 30,
+        "p(50)": 17000,
+        "p(95)": 17700,
+        "p(99)": 17780,
+        "avg": 17100
+      }
+    },
+    "premiere_sold_out{premiere:5}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "count": 0
+      }
+    }
+  }
+}
