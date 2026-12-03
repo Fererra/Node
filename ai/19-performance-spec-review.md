@@ -300,3 +300,54 @@ Not ready yet. Your answers are in both files and the spec now covers the whole 
 ### Question
 
 For #4: are stack-trace attribution in the profile run and a fixed capture visit for `perf:explain` acceptable? If yes, those are the last two sentences the spec needs.
+
+## Prompt 4
+
+> My answers:
+>
+> 1: The threshold is added together with the fix, after the after-move run (FR-10).
+> 2: It applies to the 50-user step only, and its value is the baseline median p95 minus max(baseline spread, 10 %), the same formula as AC-9 (FR-10, AC-9).
+> 3: perf:explain uses a fixed capture visit through all six endpoints (new scenario "Capture visit"), and recreates the perf database from the template after the capture and before EXPLAIN (FR-5, ADR D1).
+> 4 (your question): Yes. During make profile the preload times every query and attributes it by the first src/modules/<m>/ or packages/<m>/ frame of a stack trace; the profile summary reports CPU and database time per module per request, and FR-7 takes both from there (FR-4, FR-7, AC-3, ADR C1).
+> 5: ErrorCode moves into packages/kernel; the error handler maps only codes in ErrorCode (FR-8).
+> 6: src/shared/kernel moves entirely into packages/kernel; every module imports it from there and the shared-kernel-\* rules are rewritten. NFR-3 allows node:\* built-ins (FR-8, NFR-3, AC-7).
+> 7: -dirty is in both the image tag and GIT_SHA, in the spec (FR-3) and the ADR.
+>
+> Files updated locally, not committed: specs/05-performance.md, adr/0008-performance-measurement.md. Re-read them against my answers, the code and the assignment. Anything unresolved or contradictory? If not, say the spec is ready for implementation. Do not change any files.
+
+## Answer 4
+
+Almost ready. Your seven answers are all in the spec and ADR-0008, and I found no contradictions between them. Two of the new mechanisms won't work as written, though, and one tooling detail would break `npm run check` in CI. Each is a sentence or two to fix. I didn't change any files.
+
+### Must fix
+
+1. **Attributing queries by stack trace will often give no module or the wrong one** (FR-4, `specs/05-performance.md:60`; ADR C1, `adr/0008-performance-measurement.md:40`). Here is what happens between the repository and `pg.Client.prototype.query`:
+   - **Pool waits:** outside a transaction, Drizzle calls `pool.query`, and `pg-pool` calls `client.query` from its `connect` callback. If the pool is busy, which is exactly the case under load, that callback runs when another request releases its client. The stack then belongs to the other request, so the time goes to the wrong module.
+   - **Thenables:** repositories return Drizzle query builders, which `await` treats as thenables (`listByUser`, `getByHall`, …). I'd expect V8's async stack traces to drop the repository frame there. I haven't verified this, but I wouldn't build FR-7 on it.
+
+   **The fix: attribute by table instead.** Each table has an owning module (`src/shared/db/schema/<module>.ts`), and dependency-cruiser already enforces that a module's infrastructure uses only its own schema (`infrastructure-only-own-schema`, `.dependency-cruiser.mjs:192-201`). So "the first table after `FROM`/`INTO`/`UPDATE` → its owning module" is the same thing as "the module whose repository sent it", and it's guaranteed by an existing rule. It also costs nothing and needs no stack trace. Time the query at `Client.query`, so the connection wait stays a separate number.
+
+2. **Replaying the capture visit's writes one by one doesn't reproduce them** (FR-5, `:61`; ADR D1, `:49`). After the database is recreated from the template, the cancellation's `UPDATE booking … WHERE id = <new id>` and `DELETE FROM booking_seat …` refer to the booking the visit created, which no longer exists. If each write runs in its own `BEGIN … ROLLBACK`, they hit 0 rows, which isn't the real plan. Say "the captured queries are replayed in their original order inside one transaction, rolled back at the end".
+
+3. **Packages must resolve before they're built.** `npm run check` runs `typecheck` and `deps:check` before `build` (`package.json:12`). If a package's `exports` point to `dist/`, then `tsc --noEmit`, dependency-cruiser (`not-to-unresolvable`) and Vitest all fail on a clean checkout, which is every CI run. FR-9 (`:74`) should pick one of:
+   - building the packages first in `check` and `test-all`;
+   - an `exports` condition pointing to the TypeScript sources (for example `"source"`), used through `customConditions` in tsconfig, Vitest and dependency-cruiser's `conditionNames`;
+   - TypeScript project references.
+
+### Wording
+
+4. **`max(baseline spread, 10 %)` mixes milliseconds and a percentage** (FR-10 `:76`, AC-9 `:106`). Write `max(spread in ms, 10 % of the baseline median)`.
+
+5. **The k6 threshold is checked per run, but AC-9 compares medians.** k6 evaluates the threshold in each of the three repeats, so one noisy repeat fails `make load` even when the median is fine. That's acceptable, but state it, or have the report script check the threshold on the median instead.
+
+### Checked and consistent
+
+- **Threshold:** added with the fix, after the after-move run, and applied only to the 50-user step.
+- **Capture visit:** a fixed visit through all six endpoints, with the database recreated before the `EXPLAIN`.
+- **Profile outputs:** CPU and database time per module per request in the profile summary, with FR-7 and AC-3 reading them from there.
+- **Error codes:** `ErrorCode` is in `packages/kernel`, and the error handler maps only codes in that list.
+- **Kernel move:** `src/shared/kernel` moves entirely, the rules are rewritten, and `node:*` built-ins are allowed.
+- **`-dirty`:** it goes into both the image tag and `GIT_SHA`, in the spec and the ADR.
+- **The rest:** the earlier rounds still hold, and every assignment item still maps to an FR or AC.
+
+Once 1–3 are in the spec (and 4–5 if you want them), the spec is ready for implementation. For 1, the table-ownership rule should replace the stack-trace wording in FR-4, FR-7, AC-3 and ADR C1.
