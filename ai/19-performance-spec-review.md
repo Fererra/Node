@@ -392,3 +392,23 @@ Not quite. All five answers are in the spec and ADR-0008, and nothing contradict
 - **Earlier rounds:** everything still holds, and every assignment item maps to an FR or AC.
 
 Once 1 and 2 are in (and 3 if you want it), the spec is ready for implementation.
+
+## Prompt 6
+
+> My answers:
+>
+> 1: Transaction-control statements (BEGIN, COMMIT, ROLLBACK, SAVEPOINT) count for the module of the other queries in the same transaction on the same connection, or, if there are none, for a separate "transaction control" bucket; the profile summary shows COMMIT time on its own line (FR-4, AC-3, ADR C1). The perf:explain replay skips them, so it stays inside its own transaction (FR-5, AC-4, ADR D1).
+> 2: tsconfig.build.json resets customConditions to [], so the app build compiles against the packages' declarations; the packages are built before the app in npm run build (and so in check and before the E2E step of test-all) and in the Dockerfile's build stage (FR-9). Noted for implementation: Vitest's resolve.conditions replaces the defaults, so list them with "source".
+> 3: ADR C1 now says Drizzle builders "may" lose the repository frame; the decision rests on the pg-pool reason.
+>
+> Files updated locally, not committed: specs/05-performance.md, adr/0008-performance-measurement.md. Re-read them against my answers, the code and the assignment. Anything unresolved or contradictory? If not, say the spec is ready for implementation. Do not change any files.
+
+## Answer 6
+
+Yes, the spec is ready for implementation. All three answers are in `specs/05-performance.md` and ADR-0008, and I found nothing unresolved or contradictory. I didn't change any files.
+
+- **1. Transaction control:** statements are attributed by connection and transaction, with a separate bucket for the rest and `COMMIT` on its own line (FR-4 `:64`, AC-3 `:110`, ADR C1 `:41`). The replay skips them, so it stays inside its own transaction and never commits (FR-5 `:65`, ADR D1 `:50`). This works with the code: the unit of work holds one client from `pool.connect` for the whole transaction. So "the same connection" groups exactly that transaction's statements, and a plain query outside a transaction never sits between them.
+- **2. Build:** `tsconfig.build.json` resets `customConditions`, so the app compiles against the packages' declarations (`:80`). The packages are built before the app in `npm run build`, and therefore in `check` and before the E2E step of `test-all`, and in the Dockerfile (`:81`). The `"source"` condition still keeps `typecheck`, `deps:check` and the tests working on a clean checkout (`:79`).
+- **3. ADR C1:** it now says Drizzle builders "may" lose the frame, and the decision rests on the `pg-pool` reason.
+
+Both files pass the Prettier check. They are still uncommitted, and ADR-0008 already says "accepted". The spec's commit (`d7f89fc`) called it a draft, so if you mark spec status anywhere, it's time to drop "draft" when you commit.
