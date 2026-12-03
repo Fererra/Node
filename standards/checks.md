@@ -39,6 +39,7 @@ The workflow has one concurrency group per ref (`${{ github.workflow }}-${{ gith
 - In-memory app tests (`src/**/*.test.ts`, `scripts/*.test.mjs`, `test/scenarios/*.test.ts` and `test/app/`, all with `STORAGE=memory`): the HTTP app through `fastify.inject`, each test with a new `buildApp`; unit tests outside the FR-1 scope may stay in `src/` and run here. Coverage of `bookings/application` (≥ 90 % branches in total) comes from this run (`npm run test:coverage`).
 - Integration (`test/scenarios/*.test.ts` and `test/pg/*.pg.test.ts` with `STORAGE=postgres`): against a separate test database (`TEST_DATABASE_URL`), never the development one; one file at a time; the database is migrated once per run and reset and reseeded with `buildSeed(now)` before each test. The migration tests (three kinds, advisory locks; spec 04 AC-10, AC-12) instead create their own temporary databases on the server of `TEST_DATABASE_URL` and always drop them with `DROP DATABASE … WITH (FORCE)`; this needs the `CREATEDB` right, which the Compose superuser has. Their migration files are in `test/migrations/`.
 - E2E (`test/e2e/*.e2e.test.ts`): a real server process (built `dist/`, `STORAGE=postgres`, port 3100) on its own database (`E2E_DATABASE_URL`), reset and reseeded once per run. Tests use only `fetch` and import nothing from `src/` or `test/support/` (ESLint `no-restricted-imports`); user ids come from `test/e2e/seed-ids.ts`, because fixed seed UUIDs are part of the seed contract, and a test in `test/app/` checks that they match `src/app/seed.ts`. Tests use different seats; only the full-path test reads `GET /me/bookings`, with its own user; so their order doesn't matter.
+- Performance tooling (from Lab 5): `scripts/perf/*.test.mjs` are in the `npm test` set (and so in Stryker's); `test/pg/perf-data.pg.test.ts` is in `test:func`. The measurements themselves (`make load`, `make profile`, `perf:explain`) are run by hand, never in CI (spec 05, ADR-0008).
 - Test sets per command: `npm test`, `test:coverage` and Stryker exclude `*.pg.test.ts` and `*.e2e.test.ts`; `test:func` runs `test/scenarios/` and `*.pg.test.ts`; `test:e2e` runs only `*.e2e.test.ts`. Stryker uses `vitest.config.ts`, the `npm test` set.
 - Environment: `scripts/test-all.mjs` takes only the database URLs, each from `.env` or, when `.env` or that variable is missing, from `.env.example`, and forces `STORAGE=memory` for the `check` step. The code is built once, by `check`; the E2E step runs the built migrate and seed CLIs directly (seed with `--yes`). For E2E, the server and these CLIs get `DATABASE_URL=$E2E_DATABASE_URL`; the server also gets `PORT=3100` and `STORAGE=postgres`. The run refuses to start if any two of `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` name the same database; missing databases are created by the script. PostgreSQL stays up after the run.
 - Extra rows for size tests come from `test/support/fixtures.ts`, outside `src/`, so dependency-cruiser doesn't check it.
@@ -52,6 +53,7 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - pre-push: everything that doesn't need a database or Docker.
 - CI: `make test`, the same command as locally, with PostgreSQL from Docker Compose; commitlint on PR commits, because the local `commit-msg` hook can be skipped with `--no-verify`; the image check on PRs, so a broken image is caught before merge, not on `main`.
 - By hand: `make mutation`, because every mutant reruns the tests and it takes minutes (ADR-0005). The last report is committed.
+- By hand: `make load` and `make profile`, because a full run takes about 30 minutes and needs a quiet machine (ADR-0008). Raw output (`perf/out/`, `*.cpuprofile`) is ignored by git; only the summaries in `docs/perf/` are committed.
 - CI is the backstop: the ruleset on `main` requires it, with no bypass list, so skipping hooks with `--no-verify` doesn't let bad code into `main`.
 
 ## Commands
@@ -67,6 +69,10 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - `npm run test:e2e` — E2E tests against a running server
 - `npm run db:migrate` — apply schema, data and index migrations to the database in `DATABASE_URL`, in that order, and wait for them (tests and local use; the image migrates itself on start)
 - `npm run db:seed -- --yes` — load `buildSeed(now)` into the database in `DATABASE_URL` (prints the host and database; refuses without `--yes`); the E2E step of `make test` passes `--yes`; on staging run by hand from my machine with the external URL (it needs `?sslmode=verify-full`) set for that one command (`$env:DATABASE_URL = "…"; npm run db:seed -- --yes; Remove-Item Env:DATABASE_URL`), never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to
+- `npm run perf:data -- --yes` — build the perf template database and recreate `PERF_DATABASE_URL`'s database from it (spec 05 FR-1)
+- `make load` (= `npm run perf:load`) — the load test and its report (`OUT=<folder>`; `TARGET=staging` for the read-only staging run; `--quick` only to check the tooling, never for a baseline)
+- `make profile` (= `npm run perf:profile`) — the CPU profile and the profile summary of the 50-user step
+- `npm run perf:explain` — the query plans of the capture visit
 - `docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .` — build the image locally
 - `npm run format` — writes formatting fixes; for manual use only, never in hooks or CI
 
@@ -78,5 +84,7 @@ The `Makefile` only calls npm scripts, so everything also works without `make`.
 - CI: GitHub Actions; `check` and `image` on every PR and push to `main`, `deploy` on push to `main`; `node-version-file: .nvmrc` (`engines` matches it, e.g. `.nvmrc` = `26`, `engines` = `>=26 <27`)
 - Coverage: Vitest V8 provider
 - Mutation testing: Stryker with the Vitest runner and the TypeScript checker
+- Load testing: k6 from a pinned `grafana/k6` image, in the Compose profile `perf` (ADR-0008)
+- Profiling: Node's `--cpu-prof` and a preload used only by `make profile` and `perf:explain` (ADR-0008)
 - Image registry: GitHub Container Registry (GHCR), public package linked to the repository
 - Staging: Render web service from the GHCR image, Render Postgres, health check `/ready` (ADR-0006)
