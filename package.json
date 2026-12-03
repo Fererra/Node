@@ -28,7 +28,8 @@
     "test:all": "node scripts/test-all.mjs",
     "mutation": "stryker run",
     "perf:data": "npm run build && node scripts/perf/data.mjs",
-    "perf:load": "npm run build && node scripts/perf/load.mjs"
+    "perf:load": "npm run build && node scripts/perf/load.mjs",
+    "perf:profile": "npm run build && node scripts/perf/profile.mjs"
   },
   "lint-staged": {
     "*": "prettier --check --ignore-unknown",
