@@ -8,6 +8,8 @@ export interface Config {
   databaseUrl: string | undefined;
   /** Rows per batch of a data migration (ADR-0007). */
   dataMigrationBatchSize: number;
+  /** Size of the app's connection pool (spec 05 FR-3, ADR-0008). */
+  dbPoolMax: number;
 }
 
 /** `STORAGE` env value; unset or empty means `postgres` (NFR-1). */
@@ -52,5 +54,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
       env.DATA_MIGRATION_BATCH_SIZE,
       { fallback: 500, min: 1, max: Number.MAX_SAFE_INTEGER },
     ),
+    dbPoolMax: parseInteger('DB_POOL_MAX', env.DB_POOL_MAX, {
+      fallback: 10,
+      min: 1,
+      max: 1000,
+    }),
   };
 }

@@ -58,6 +58,23 @@ describe('DATA_MIGRATION_BATCH_SIZE', () => {
   });
 });
 
+describe('DB_POOL_MAX', () => {
+  it('defaults to 10, the pool size before it was configurable', () => {
+    expect(loadConfig({}).dbPoolMax).toBe(10);
+    expect(loadConfig({ DB_POOL_MAX: '' }).dbPoolMax).toBe(10);
+  });
+
+  it('comes from the environment', () => {
+    expect(loadConfig({ DB_POOL_MAX: '25' }).dbPoolMax).toBe(25);
+  });
+
+  it.each(['0', '-1', 'x', '2.5', '1001'])('rejects %s', (value) => {
+    expect(() => loadConfig({ DB_POOL_MAX: value })).toThrow(
+      /DB_POOL_MAX must be/,
+    );
+  });
+});
+
 describe('GIT_SHA', () => {
   it('is "unknown" when unset or empty', () => {
     expect(loadConfig({}).gitSha).toBe('unknown');

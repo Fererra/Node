@@ -34,6 +34,7 @@ const app = buildApp({
   storage: config.storage,
   gitSha: config.gitSha,
   databaseUrl,
+  dbPoolMax: config.dbPoolMax,
   logger: log,
 });
 
