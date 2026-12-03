@@ -225,3 +225,78 @@ Q1–Q8 and points 1.7, 2.2–2.7, 3.1–3.11 and 4.1–4.10 are all reflected i
 3. Premiere after sell-out: stop, keep getting 409s, or several premiere showtimes? And should the premiere run have three repeats?
 4. Query capture: is the preload wrapping `pg.Client.prototype.query` acceptable, or do you prefer a `LOG_LEVEL` env plus logging the parameters (a production change)?
 5. Before each repeat: restart the app, or `DROP DATABASE … WITH (FORCE)` under a running app?
+
+## Prompt 3
+
+> My answers:
+>
+> Q1 (1): The spec now sets the constraints; ADR-0009 will give the details from the data. The packages import nothing from src/ (including src/shared). Clock, logger, unit of work and other modules are the module package's own ports, satisfied structurally by the app's existing implementations. The current user is an explicit argument of the service's methods; the request context stays in the app. The package's errors are its own classes with a code from docs/api.md, and the app's error handler maps them by code. Pure helpers that both need move into packages/kernel, with no dependencies and no state. In FR-8 and NFR-3.
+> 2: NFR-4 now says the public API is typed (factory, error classes, interfaces, types) with no any.
+> Q4 (3): The preload wraps pg.Client.prototype.query and records queries with their values; perf:explain uses it. No LOG_LEVEL change.
+> Q3 (4): 5 empty premiere showtimes; when one is sold out the VUs move to the next; the run ends when all 5 are sold out or after 60 s; three repeats.
+> 5: The template has all three kinds of migrations applied before it is filled.
+> Q2 (6): The top bottleneck is fixed wherever it lies, including shared configuration such as the pool size; AC-9 applies to it. If it is outside the module, the module's own worst point is fixed too when cheap.
+> 7: DB_POOL_MAX is in FR-3 with a test in config.test.ts; the ADR driver now says "no measuring code in the production path".
+> 8: A table of expected statuses per endpoint and scenario; anything else and every 5xx is unexpected.
+> 9: The threshold is the endpoint's target if the baseline missed it, otherwise the baseline median p95 minus its spread; it is added after the baseline.
+> 10: AC-2 and NFR-1 use the top 3 endpoints by p95 at 50 VUs; values within each other's spread count as tied.
+> Q5 (11): PERF_DATABASE_URL on host port 55433 for the host scripts; the app uses postgres-perf:5432 inside Compose. Before each repeat and premiere run the app is stopped, the database recreated from the template with DROP DATABASE ... WITH (FORCE), the app started and /ready awaited.
+> 12: FR-9: the runtime stage contains each package's dist and package.json.
+> 13: The preload is mounted under /app/perf, the profile directory is writable by node (uid 1000), and profile latencies are not compared with make load.
+> 14: One idempotency key per booking; cancelled_at between created_at and the start; half of the bookings on past and half on future showtimes.
+> 15: FR-7: criteria are p95 against the target (only for modules with routes), DB time per request and CPU time per request; a criterion a module can't have is skipped; the premiere runs are evidence, not a criterion.
+> 16: Two after runs: docs/perf/after-move/ and docs/perf/after-fix/.
+> Smaller: AC-9 requires a clean tree; -dirty is computed by the perf:load script and passed as GIT_SHA to the build.
+>
+> Files updated locally, not committed: specs/05-performance.md, adr/0008-performance-measurement.md. Re-read them against my answers, the code and the assignment. Anything unresolved or contradictory? If not, say the spec is ready for implementation. Do not change any files.
+
+## Answer 3
+
+Not ready yet. Your answers are in both files and the spec now covers the whole assignment, but four places contradict each other or can't work as written. Each is a one- or two-sentence fix, and only #4 needs a decision from you. Once they're in, the spec is ready for implementation. I didn't change any files.
+
+### Must fix before implementation
+
+1. **The threshold would make the after-move run fail.** FR-10 adds the threshold "after the baseline" (`specs/05-performance.md:74`). FR-11 runs after the move and before the fix (`:75`). FR-3 fails `make load` if the threshold isn't met (`:58`). So if the threshold is added before the after-move run, that run fails, because nothing has been fixed yet. Say "added together with the fix, after the after-move run".
+
+2. **The threshold's step and size aren't pinned down.**
+   - **Step:** each step is its own k6 run with the same scripts (`:36`). A threshold based on the 50-VU p95 would also apply to the 10- and 100-VU runs, and would likely fail at 100 VUs. Say it applies only to the 50-VU step.
+   - **Size:** the threshold is "baseline median p95 minus the spread" (`:74`), but AC-9 requires an improvement of more than `max(spread, 10 %)` (`:101`). If the spread is under 10 %, the threshold passes while the AC fails. Use the same formula in both.
+
+3. **`perf:explain` can't replay the writes as written** (`:60`).
+   - The writes in the visit have already run when they are captured. Re-running `EXPLAIN ANALYZE` on the same `INSERT INTO booking (id …)` hits a unique violation. The `booking_seat` and `idempotency_key` inserts take the `ON CONFLICT` path and show 0 rows, so you'd get a different plan from the real one.
+   - Say that the perf database is recreated from the template after the capture and before the `EXPLAIN`.
+   - "One pass of the typical visit" is random, so it may skip `POST /bookings`, `/me/bookings` or the cancel. AC-4 needs every query, so the capture pass should be a fixed visit that hits all six endpoints.
+
+4. **"Database time per request per module" doesn't say where it's measured.** FR-7 (`:63-64`) uses it as a criterion, but nothing produces it.
+   - The profile gives CPU by file. The preload times `pool.connect`, but not the queries.
+   - The query capture is only used by `perf:explain`, which is one pass, not a load run.
+   - Telling which repository sent a query needs either a stack trace per query or a tag from the request context.
+
+   Decide, for example: the preload also times each query during `make profile` and attributes it by the first `src/modules/<m>/` or `packages/<m>/` frame of a stack trace taken at the query. That's acceptable there, because profile latencies are already not compared. In FR-4 or FR-7.
+
+### Worth a line, not blocking
+
+5. **Mapping errors "by code"** (`:70`). Today the handler checks `instanceof AppError` (`src/app/error-handler.ts:51`). Errors from `pg` and Node also carry a `code` (`23505`, `ECONNREFUSED`), so mapping by code must accept only codes from the `docs/api.md` list. That list (`ErrorCode`, `src/shared/errors.ts:1`) lives in `src/shared`, which the package can't import. Put the code union in `packages/kernel`, or let the app type-check the package's codes against `ErrorCode`.
+
+6. **`packages/kernel` vs `src/shared/kernel`.** Eight files in `src/` import `src/shared/kernel` today, including movies and showtimes. Say whether it moves entirely, so those modules import the package and the `shared-kernel-*` rules are rewritten, or whether it's copied. NFR-3's "may import only `packages/kernel`" should also allow `node:` built-ins: the module uses `node:crypto` (`bookings.service.ts:1`, `domain/booking.ts:1`).
+
+7. **ADR vs spec on `-dirty`.** The ADR says "the image tag carries `-dirty`" (`adr/0008-performance-measurement.md:58`). The spec puts it in `GIT_SHA`, which is what `/version` reports (`:58`). Use the same wording in both; probably both.
+
+8. **The premiere run reads well now.** Five showtimes × 75 bookings = 375 bookings, and the run ends at sell-out or after 60 s. Recreating the database from the template before each premiere run also undoes any typical-run bookings on those showtimes. Nothing to change.
+
+### Checked and consistent
+
+- **Shared code:** no imports from `src/shared`, an explicit current user, and the unit of work as a port. The transactions stay correct because the Drizzle repositories and the context stay in the app.
+- **Expected statuses:** the table matches `docs/api.md`. A repeated cancel returns `200`, so it isn't missing.
+- **Perf database:** host port 55433 plus `postgres-perf:5432`, and stop / `DROP … WITH (FORCE)` / start / `/ready` before each run.
+- **Migrations:** all three kinds are in the template, which removes the background index build.
+- **Generated data:** idempotency keys, `cancelled_at` and the past/future split.
+- **FR-7:** skipped criteria, with premiere runs as evidence rather than a criterion.
+- **Two after runs:** after the move and after the fix.
+- **NFR-4:** the wording now allows the factory and the error classes.
+- **ADR-0008:** the Decision and Consequences match the spec, apart from #7. 40 minutes is a plausible run time.
+- **Assignment:** every item maps to an FR or AC, with Lighthouse declared not applicable and to be confirmed with your instructor.
+
+### Question
+
+For #4: are stack-trace attribution in the profile run and a fixed capture visit for `perf:explain` acceptable? If yes, those are the last two sentences the spec needs.
