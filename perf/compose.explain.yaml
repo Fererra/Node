@@ -1,0 +1,12 @@
+# `perf:explain` (spec 05 FR-5): the same image with the preload in
+# capture mode (every query with its values), without the profiler.
+# Merged over compose.yaml by scripts/perf/explain.mjs.
+services:
+  app-perf:
+    command: [node, --import, /app/perf/preload.mjs, dist/app/main.js]
+    environment:
+      PERF_PRELOAD: capture
+      PERF_RECORD_DIR: /prof
+    volumes:
+      - ./perf:/app/perf:ro
+      - ${PERF_PROFILE_DIR:?set by scripts/perf/explain.mjs}:/prof
