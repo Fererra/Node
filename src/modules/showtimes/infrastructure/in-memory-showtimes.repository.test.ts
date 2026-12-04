@@ -24,4 +24,17 @@ describe('InMemoryShowtimesRepository', () => {
     const list = await repository.getByIds(['past', 'x']);
     expect(list.map((s) => s.id)).toEqual(['past']);
   });
+
+  it('getById returns a copy of the showtime, or null for an unknown id', async () => {
+    const found = await repository.getById('past');
+    expect(found).toEqual({
+      id: 'past',
+      movieId: 'm1',
+      hallId: 'h1',
+      startsAt: at(-1),
+    });
+    found?.startsAt.setTime(0);
+    expect((await repository.getById('past'))?.startsAt).toEqual(at(-1));
+    expect(await repository.getById('x')).toBeNull();
+  });
 });

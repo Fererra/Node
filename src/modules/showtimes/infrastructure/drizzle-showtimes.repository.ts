@@ -36,4 +36,12 @@ export class DrizzleShowtimesRepository implements ShowtimesRepository {
       .from(showtime)
       .where(inArray(showtime.id, [...ids]));
   }
+
+  async getById(id: string): Promise<ShowtimeRecord | null> {
+    const [row] = await executor(this.#db)
+      .select(columns)
+      .from(showtime)
+      .where(eq(showtime.id, id));
+    return row ?? null;
+  }
 }

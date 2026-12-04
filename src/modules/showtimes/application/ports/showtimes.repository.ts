@@ -10,4 +10,6 @@ export interface ShowtimesRepository {
   listFutureByMovie(movieId: string, now: Date): Promise<ShowtimeRecord[]>;
   /** Showtimes with the given ids; unknown ids are skipped. */
   getByIds(ids: readonly string[]): Promise<ShowtimeRecord[]>;
+  /** The showtime with this id, or `null`; one lookup, nothing joined. */
+  getById(id: string): Promise<ShowtimeRecord | null>;
 }

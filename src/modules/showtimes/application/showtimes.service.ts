@@ -65,5 +65,15 @@ export function createShowtimesService(deps: {
         movieTitle: required(titles, s.movieId, 'Movie'),
       }));
     },
+
+    async getSlot(id) {
+      const showtime = await repository.getById(id);
+      if (!showtime) return null;
+      return {
+        id: showtime.id,
+        startsAt: showtime.startsAt,
+        hallId: showtime.hallId,
+      };
+    },
   };
 }

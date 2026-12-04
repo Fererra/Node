@@ -33,4 +33,9 @@ export class InMemoryShowtimesRepository implements ShowtimesRepository {
         .map((s) => structuredClone(s)),
     );
   }
+
+  getById(id: string): Promise<ShowtimeRecord | null> {
+    const found = this.#showtimes.find((s) => s.id === id);
+    return Promise.resolve(found ? structuredClone(found) : null);
+  }
 }
