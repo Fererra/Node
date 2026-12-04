@@ -203,6 +203,28 @@ describe('the FR-10 threshold', () => {
     expect(checkThreshold(baseline, undefined)).toBeUndefined();
   });
 
+  it('perf/threshold.json: below 332.6 ms, and after-move (363.6) does not meet it', () => {
+    const repo = new URL('../../', import.meta.url);
+    /** @param {string} path */
+    const read = (path) =>
+      JSON.parse(readFileSync(new URL(path, repo), 'utf8'));
+    const config = read('perf/threshold.json');
+    expect(config).toEqual({
+      scenario: 'premiere',
+      endpoint: 'POST /bookings',
+      status: 'all',
+      baseline: 'docs/perf/baseline/report.json',
+    });
+    const threshold = thresholdFromBaseline(config, read(config.baseline));
+    const afterMove = checkThreshold(
+      read('docs/perf/after-move/report.json'),
+      threshold,
+    );
+    expect(afterMove?.limit).toBeCloseTo(332.6, 1);
+    expect(afterMove?.p95).toBeCloseTo(363.6, 1);
+    expect(afterMove?.met).toBe(false);
+  });
+
   describe('in the premiere', () => {
     // Three premiere runs, p95 of all POST /bookings 110, 120, 100.
     const runs = [110, 120, 100].map((p95) => {
