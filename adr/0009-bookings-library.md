@@ -61,7 +61,7 @@ A1 + B1 + C1 + D1.
   - `Clock` — `now()`;
   - `Logger` — the levels the module uses;
   - `ShowtimesPort`, `SeatsPort`, `UsersPort` — what `bookings` reads from other modules. `ShowtimesPort` gets a lean method for the slot of a showtime (id, start, hall), next to the full one used by `GET /me/bookings`; this is the place of the fix (FR-10).
-- **The current user** is an argument: `book(userId, …)`, `cancel(userId, …)`, `listMine(userId)`. The routes read it from the context and answer `401` themselves if it is missing.
+- **The current user** is an argument: `book(userId, …)`, `cancel(userId, …)`, `listMine(userId)`. Loading the user stays in the library: `authenticate(userId)` checks the id and loads the user through `UsersPort`, and returns the user or `null`. The route's `onRequest` hook calls it, answers `401` itself on `null`, and stores the user in the app's request context; the library has no `401` error and never touches the context.
 - **Errors:** `BookingsError extends Error` with `code: ErrorCode`, and the subclasses of today (`SeatTakenError`, `SeatNotInHallError`, `ShowtimeStartedError`, `IdempotencyKeyReusedError`, not found). The app's error handler maps any error whose `code` is in `ErrorCode`, from its one status table.
 - **What stays in the app** (`src/modules/bookings/`): the Fastify routes, the Drizzle and in-memory repositories, and `index.ts`, which picks the repository by `storage` and calls the factory with the app's ports. The `withRetry` used by the unit of work stays in `src/shared`.
 - **Rules** (dependency-cruiser): `packages/bookings` may import only `@cinema/kernel` and `node:*`; `packages/kernel` only `node:*`; `src/` may import the packages only through their `exports`.
@@ -73,4 +73,5 @@ A1 + B1 + C1 + D1.
 - Good: the library's tests need no database and no app: they pass fakes for the ports.
 - Bad: two packages to build, and the tooling around them (the `"source"` condition, Dockerfile, coverage, Stryker; spec 05 FR-9).
 - Bad: the app's `bookings` folder now holds only adapters, so the module is split across `packages/` and `src/`.
+- Bad: Stryker can't use a sandbox copy any more: the workspace packages are linked into `node_modules`, so from a copy the app's tests would import the unmutated package files. It runs in place, so nothing else may run on the checkout during `make mutation`.
 - Bad: the other modules keep picking their own implementations; only `bookings` gets them from the app (out of scope of spec 05).
