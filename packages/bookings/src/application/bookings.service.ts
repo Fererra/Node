@@ -101,7 +101,7 @@ export function createBookingsService(
     },
 
     async listShowtimeSeats(showtimeId) {
-      const [showtime] = await showtimes.getByIds([showtimeId]);
+      const showtime = await showtimes.getSlot(showtimeId);
       if (!showtime) throw new NotFoundError('Showtime');
       const [hallSeats, taken] = await Promise.all([
         seats.getByHall(showtime.hallId),
@@ -128,7 +128,7 @@ export function createBookingsService(
         const stored = await repository.claimKey(booking);
         if (stored) return replay(stored, booking);
 
-        const [showtime] = await showtimes.getByIds([showtimeId]);
+        const showtime = await showtimes.getSlot(showtimeId);
         if (!showtime) throw new NotFoundError('Showtime');
         if (hasStarted(showtime.startsAt, clock.now())) {
           throw new ShowtimeStartedError();
@@ -179,7 +179,7 @@ export function createBookingsService(
         // Already cancelled: 200 with the same state, even after start.
         if (booking.status === 'CANCELLED') return bookingDto(booking);
 
-        const [showtime] = await showtimes.getByIds([booking.showtimeId]);
+        const showtime = await showtimes.getSlot(booking.showtimeId);
         const startsAt = required(
           showtime,
           `Showtime ${booking.showtimeId}`,

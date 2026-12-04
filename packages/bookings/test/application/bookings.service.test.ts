@@ -70,6 +70,15 @@ const SHOWTIMES = [
 ];
 
 const showtimes: ShowtimesPort = {
+  // Only the slot, so a use of the movie or the hall would show up.
+  getSlot: (id) => {
+    const found = SHOWTIMES.find((s) => s.id === id);
+    return Promise.resolve(
+      found
+        ? { id: found.id, startsAt: found.startsAt, hallId: found.hallId }
+        : null,
+    );
+  },
   getByIds: (ids) =>
     Promise.resolve(SHOWTIMES.filter((s) => ids.includes(s.id))),
 };
@@ -583,6 +592,48 @@ describe('listMine', () => {
     await expect(bookings.listMine(USER.id)).rejects.toThrow(
       'Seat seat-z not found',
     );
+  });
+});
+
+describe('FR-10: the seat map, the booking and the cancellation read only the slot', () => {
+  function spies() {
+    const getSlot = vi.spyOn(showtimes, 'getSlot');
+    const getByIds = vi.spyOn(showtimes, 'getByIds');
+    return {
+      getSlot,
+      getByIds,
+      restore() {
+        getSlot.mockRestore();
+        getByIds.mockRestore();
+      },
+    };
+  }
+
+  it('listShowtimeSeats', async () => {
+    const s = spies();
+    await service().listShowtimeSeats(SHOWTIME_ID);
+    expect(s.getSlot).toHaveBeenCalledExactlyOnceWith(SHOWTIME_ID);
+    expect(s.getByIds).not.toHaveBeenCalled();
+    s.restore();
+  });
+
+  it('book', async () => {
+    const s = spies();
+    await service().book(USER.id, request);
+    expect(s.getSlot).toHaveBeenCalledExactlyOnceWith(SHOWTIME_ID);
+    expect(s.getByIds).not.toHaveBeenCalled();
+    s.restore();
+  });
+
+  it('cancel', async () => {
+    const s = spies();
+    const booking = stored();
+    await service(
+      fakeRepository({ getById: () => Promise.resolve(booking) }),
+    ).cancel(USER.id, booking.id);
+    expect(s.getSlot).toHaveBeenCalledExactlyOnceWith(SHOWTIME_ID);
+    expect(s.getByIds).not.toHaveBeenCalled();
+    s.restore();
   });
 });
 

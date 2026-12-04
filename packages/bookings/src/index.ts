@@ -35,6 +35,7 @@ export type {
   SeatsPort,
 } from './application/ports/seats.port.js';
 export type {
+  ShowtimeSlot,
   ShowtimeSummary,
   ShowtimesPort,
 } from './application/ports/showtimes.port.js';
