@@ -81,7 +81,7 @@ Wherever two runs are compared, "the tolerance" of a metric is `max(the baseline
   - the packages are built before the app: in `npm run build` (and so in `check` and before the E2E step of `test-all`, which runs `dist` and resolves `"default"`) and in the Dockerfile's build stage;
   - `deps:check` scans `src` and `packages` with rules for them;
   - the Dockerfile's runtime stage contains each package's `dist` and `package.json`;
-  - the coverage thresholds and Stryker cover the packages' files at their new paths.
+  - the coverage thresholds and Stryker cover the packages' files at their new paths; Stryker runs in place, because from a sandbox copy the linked packages would resolve to the unmutated files.
 - FR-10: The top bottleneck is fixed, wherever it lies (in the module, in its queries or in shared configuration such as the pool size), and protected against coming back:
   - a threshold on the affected endpoint in the scenario and step where the bottleneck shows (the 50-user step of the typical scenario, or the premiere runs): the median p95 over the three repeats or runs must be below the baseline median p95 minus the tolerance; the report script checks it, and `make load` fails if it is not met;
   - a test that fails if the cause returns (for example the query plan, the number of queries or the setting).
