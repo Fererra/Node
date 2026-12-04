@@ -90,3 +90,13 @@ The seed seat ids encode hall, row and number with zero padding, so sorting seat
 ### Remaining survivors
 
 16 survivors and 1 no-coverage mutant, all classified above: 15 acceptable (including `:168`), 1 equivalent (`:219`), and none real. Killed vs timeout counts vary between runs (14 timeouts in the first run, 1 in the second), so mutants are matched by location, not by status alone.
+
+## After the move of `bookings` into a library (Lab 5)
+
+Spec 05 FR-9, ADR-0009. The same scope at the new paths: `packages/bookings/src/domain`, `packages/bookings/src/application`, `packages/kernel/src`, `src/shared/retry.ts`. `reports/mutation/mutation.json` and `mutation.html` are now this run; the Lab 3 second run is in git history, `before.json` is unchanged.
+
+107 killed, 2 timeout, 6 survived, 0 no coverage. Score: **94.78 %** (kernel 100 %, bookings 95.65 %, `shared/retry.ts` 90.63 %).
+
+All 6 survivors change log message strings, which no test asserts: acceptable, as the log-message survivors of Lab 3.
+
+On the first run after the move the score was 78.26 %, below the 80 % threshold, because Stryker's sandbox copy still imported the original package files through `node_modules/@cinema/*`, so kernel mutants had no coverage and the app's tests never saw the bookings mutants. Stryker now runs in place (`stryker.config.mjs`).
