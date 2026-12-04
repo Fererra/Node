@@ -176,3 +176,33 @@ Plus the commit of this report. Nothing is pushed, nothing ran against staging, 
 3. **The two acquisitions per booking** (the user lookup outside the transaction, then the transaction) are still there. Moving the user lookup into the transaction would make it one acquisition. That changes the request flow and the count of 8, so it is not part of this step.
 4. **`seats.getByIds` now uses `= any($1)`.** The plans in `docs/perf/after-lean-port/explain.md` show the old `in (…)` text. The next `perf:explain` will show the new text.
 5. **Connection errors.** `withConnection` releases a connection without an error, as Drizzle's own `transaction()` did. So a connection that broke during a transaction goes back to the pool, as before. `client.release(err)` for connection-level errors would be a separate change.
+
+## Follow-up
+
+### Prompt
+
+> Answers: 1) per-connection is fine, keep it. 3) not now. 4) fine. 5) leave as is. 2) Yes: amend ADR-0004 with a short paragraph: the unit of work opens its transaction through withConnection on that connection's Drizzle instance; prepared statements go through prepared(), keyed by the executor's session, so inside a unit of work they run on the transaction's connection (test/pg/prepared.pg.test.ts); why not one global prepared statement. Update docs/architecture.md too if it describes the db layer or executor(). One docs commit: docs(adr): 0004 the transaction on its connection and prepared statements
+> Append the answer to your report. Don't push.
+
+### Answer
+
+One docs commit, not pushed:
+
+```
+a2073bd docs(adr): 0004 the transaction on its connection and prepared statements
+```
+
+- **`adr/0004-request-context-and-transactions.md`** has a new section, "Amendment (2026-12-04): the transaction on its connection, and prepared statements". The Decision section is unchanged. The amendment says:
+  - why there is no single global prepared statement: Drizzle binds a prepared statement to one client, so one prepared on `db` runs outside the transaction, and one prepared on a `tx` outlives its connection's transaction;
+  - the unit of work opens its transaction through `withConnection`, on that connection's Drizzle instance;
+  - repositories go through `prepared()`, which keys each statement by the executor's session, so inside a unit of work it runs on the transaction's connection, built at most `pool size + 1` times;
+  - the proof is in `test/pg/prepared.pg.test.ts`;
+  - a statement's name must be unique to its text.
+- **`docs/architecture.md`.** The line on what `src/shared/db/` holds now names `withConnection` and `prepared()`, with a link to the amendment. No other line there describes the db layer or `executor()`.
+
+The other answers need no change:
+
+- 1: per-connection preparation stays;
+- 3: the user lookup stays outside the transaction;
+- 4: the explain text changes on the next `perf:explain`;
+- 5: `withConnection` keeps releasing without an error.
