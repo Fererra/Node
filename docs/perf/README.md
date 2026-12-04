@@ -57,10 +57,12 @@ Where: shared (the ORM, the request logger), not a module.
 
 | Measure                                             | Value                                                                           |
 | --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Statements per request                              | seat map 5; booking 9 + `BEGIN` / `COMMIT`; cancellation 6 + `BEGIN` / `COMMIT` |
+| Statements per request                              | seat map 5; booking 8 + `BEGIN` / `COMMIT`; cancellation 7 + `BEGIN` / `COMMIT` |
 | The showtime -> movie -> hall lookup                | repeated in the seat map, the booking and the cancellation                      |
 | Those three lookups at the premiere                 | the top 3 statements by total time: 22.6 + 17.2 + 16.5 s of 125.5 s             |
 | Planning against execution (no prepared statements) | `GET /movies` 1.245 / 0.330; showtimes of a movie 0.483 / 0.114                 |
+
+The booking and cancellation counts were corrected from the statement capture of `test/pg/query-counts.pg.test.ts` on the code before the fix, with the user lookup included (first written as 9 and 6).
 
 Every statement is fast on its own (all plans under 1.2 ms, no sequential scan of a large table), but each one is a separate round trip and a separate plan; at the peak, each one also waits for the pool (bottleneck 1).
 
