@@ -74,6 +74,16 @@ Same top 3 in every repeat (ties within the spread allowed): yes
 
 Sold out: the first time a virtual user saw fewer than 2 free seats, from the start of the run.
 
+### `POST /bookings` over the 3 premiere runs
+
+Median of the runs with the spread (min–max); the tolerance of a premiere metric comes from these runs.
+
+| Responses            | count            | p50                 | p95                 | p99                 | max                 |
+| -------------------- | ---------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| `201`                | 375 (375–375)    | 292.8 (289.4–295.2) | 364.6 (360.0–385.8) | 383.2 (374.5–405.3) | 416.5 (393.1–424.1) |
+| `409 SEAT_TAKEN`     | 996 (989–1002)   | 288.3 (275.9–298.6) | 369.6 (341.5–377.1) | 388.2 (368.4–418.9) | 401.5 (380.7–440.7) |
+| all `POST /bookings` | 1371 (1364–1377) | 291.1 (280.9–296.5) | 369.6 (348.5–379.9) | 392.4 (371.9–414.3) | 416.5 (393.1–440.7) |
+
 ## Threshold (FR-10)
 
 None configured (`perf/threshold.json` doesn't exist): not checked.
