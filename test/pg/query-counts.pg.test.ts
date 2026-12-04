@@ -70,8 +70,8 @@ describe('AC-12: the same query count for 1 and for many items', () => {
     expect(JSON.parse(one.body)).toHaveLength(1);
     expect(JSON.parse(many.body)).toHaveLength(20);
     expect(many.queries).toHaveLength(one.queries.length);
-    // showtime, its movie and hall (port), taken seats, hall seats (port)
-    expect(one.queries).toHaveLength(5);
+    // showtime slot (port), taken seats, hall seats (port)
+    expect(one.queries).toHaveLength(3);
   });
 
   it('FR-6 GET /me/bookings: 1 vs 20 bookings (20 showtimes, movies, halls)', async () => {
@@ -111,8 +111,81 @@ describe('AC-12: the same query count for 1 and for many items', () => {
     expect((JSON.parse(one.body) as BookingBody).seats).toHaveLength(1);
     expect((JSON.parse(many.body) as BookingBody).seats).toHaveLength(10);
     expect(many.queries).toHaveLength(one.queries.length);
-    // user, BEGIN, claim key, showtime (+ movie, hall), seats, booking,
-    // booking seats, COMMIT
-    expect(one.queries).toHaveLength(10);
+    // user, BEGIN, claim key, showtime slot, seats, booking, booking
+    // seats, COMMIT
+    expect(one.queries).toHaveLength(8);
+  });
+});
+
+// FR-10 (spec 05, docs/perf/README.md "The fix"): the seat map, the
+// booking and the cancellation read the showtime through the lean
+// `showtimes.getSlot`: one statement on `showtime`. Through `getByIds`
+// they also looked up the movie and the hall, two statements more each
+// (5 / 10 / 9); if that comes back, these tests fail.
+describe('FR-10: the showtime is read without its movie and hall', () => {
+  const lookups = (queries: string[]) => ({
+    showtime: queries.filter((q) => / from "showtime" /.test(q)).length,
+    movieOrHall: queries.filter((q) => / from "(movie|cinema_hall)" /.test(q))
+      .length,
+  });
+
+  const bookingRequest = (
+    app: TestApp['app'],
+    requestId: string,
+    showtimeId: string,
+    seatIds: string[],
+  ) =>
+    app.inject({
+      method: 'POST',
+      url: '/bookings',
+      headers: {
+        'x-request-id': requestId,
+        'x-user-id': users.alice,
+        'idempotency-key': requestId,
+      },
+      payload: { showtimeId, seatIds },
+    });
+
+  it('GET /showtimes/:id/seats runs exactly 3 statements', async () => {
+    const { showtimeId } = await showtimeWithSeats(2, { taken: 1 });
+    const { queries } = await queriesOf(get(`/showtimes/${showtimeId}/seats`));
+    // showtime slot, taken seats, hall seats
+    expect(queries).toHaveLength(3);
+    expect(lookups(queries)).toEqual({ showtime: 1, movieOrHall: 0 });
+  });
+
+  it('POST /bookings runs 8 statements', async () => {
+    const { showtimeId, seatIds } = await showtimeWithSeats(2);
+    const { queries } = await queriesOf(
+      (app, id) => bookingRequest(app, id, showtimeId, seatIds),
+      201,
+    );
+    // user, BEGIN, claim key, showtime slot, seats, booking, booking
+    // seats, COMMIT
+    expect(queries).toHaveLength(8);
+    expect(lookups(queries)).toEqual({ showtime: 1, movieOrHall: 0 });
+  });
+
+  it('POST /bookings/:id/cancel runs 7 statements', async () => {
+    const { showtimeId, seatIds } = await showtimeWithSeats(2);
+    const { queries } = await queriesOf(async (app, id) => {
+      const booked = await bookingRequest(
+        app,
+        `${id}-book`,
+        showtimeId,
+        seatIds,
+      );
+      expect(booked.statusCode, booked.body).toBe(201);
+      const { id: bookingId } = JSON.parse(booked.body) as BookingBody;
+      return app.inject({
+        method: 'POST',
+        url: `/bookings/${bookingId}/cancel`,
+        headers: { 'x-request-id': id, 'x-user-id': users.alice },
+      });
+    });
+    // user, BEGIN, booking with seat ids, showtime slot, update booking,
+    // free seats, COMMIT
+    expect(queries).toHaveLength(7);
+    expect(lookups(queries)).toEqual({ showtime: 1, movieOrHall: 0 });
   });
 });
