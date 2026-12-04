@@ -2,16 +2,18 @@
 
 Spec 05 AC-5, NFR-5. Read-only `SELECT count(*)` queries on the staging database (Render Postgres `cinema-staging-db`), run outside CI. Times are UTC, 2026-12-04.
 
-| Table             | Before (12:04:21) | After (12:09:37) |
-| ----------------- | ----------------- | ---------------- |
-| `booking`         | 4                 | 4                |
-| `booking_seat`    | 0                 | 0                |
-| `idempotency_key` | 4                 | 4                |
-| `users`           | 2                 | 2                |
-| `movie`           | 4                 | 4                |
-| `showtime`        | 6                 | 6                |
-| `seat`            | 18                | 18               |
+Before this run the staging seed was reloaded from my machine (`npm run db:seed -- --yes`, FR-6), because the showtimes of the old seed were all in the past and the run would have skipped the seat map. The reload is a separate step, not part of the run.
 
-Latest booking `created_at`: 2026-11-30 16:46:03.528 both times; latest `cancelled_at`: 2026-11-30 16:46:14.470 both times.
+| Table               | Before (12:53:43) | After (12:57:54) |
+| ------------------- | ----------------- | ---------------- |
+| `booking`           | 0                 | 0                |
+| `booking_seat`      | 0                 | 0                |
+| `idempotency_key`   | 0                 | 0                |
+| `users`             | 2                 | 2                |
+| `movie`             | 4                 | 4                |
+| `showtime` (future) | 6 (4)             | 6 (4)            |
+| `seat`              | 18                | 18               |
 
-The staging app log between 12:07 and 12:09:36 has no `POST`, `PUT`, `DELETE` or `PATCH` request: the run sent only `GET`s.
+The staging app log between 12:53:44 and 12:57:51 has no `POST`, `PUT`, `DELETE` or `PATCH` request: the run sent only `GET`s, including `GET /showtimes/:id/seats`.
+
+An earlier run at 12:07 (before the reload) also left the data unchanged, but it had no seat map requests, so it was replaced by this one.
