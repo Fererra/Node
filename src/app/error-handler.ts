@@ -1,7 +1,6 @@
 import type { ErrorCode } from '@cinema/kernel';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { isDatabaseUnavailableError } from '../shared/db/errors.js';
-import { AppError } from '../shared/errors.js';
 
 /** HTTP status of each error code (docs/api.md#errors). */
 const STATUS_BY_CODE: Record<ErrorCode, number> = {
@@ -29,6 +28,18 @@ interface DescribedError {
 }
 
 /**
+ * An expected error of ours: an `AppError` of a module or a
+ * `BookingsError` of the @cinema/bookings library. Matched by `code`, and
+ * only by the codes of `ErrorCode`, so `pg` (`23505`, `57P01`), Node
+ * (`ECONNREFUSED`) or Fastify (`FST_*`) codes are never taken for ours.
+ */
+function isExpectedError(error: unknown): error is Error & { code: ErrorCode } {
+  if (!(error instanceof Error)) return false;
+  const { code } = error as { code?: unknown };
+  return typeof code === 'string' && Object.hasOwn(STATUS_BY_CODE, code);
+}
+
+/**
  * Fastify's own client errors: schema validation, malformed or empty
  * JSON, unsupported content type, body too large. All of them mean the
  * request is malformed, so all become `400 VALIDATION_ERROR`.
@@ -49,7 +60,7 @@ function isFastifyClientError(error: unknown): error is Error {
 }
 
 export function describeError(error: unknown): DescribedError {
-  if (error instanceof AppError) {
+  if (isExpectedError(error)) {
     return {
       status: STATUS_BY_CODE[error.code],
       code: error.code,

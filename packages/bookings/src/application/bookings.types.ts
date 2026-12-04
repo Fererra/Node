@@ -1,4 +1,5 @@
 import type { BookingStatus } from '../domain/booking.js';
+import type { UserSummary } from './ports/users.port.js';
 
 /** Booking body (docs/api.md#responses). */
 export interface BookingDto {
@@ -30,11 +31,19 @@ export interface CreateBookingInput {
   idempotencyKey: string;
 }
 
+/**
+ * The `bookings` use cases. The current user is an explicit argument:
+ * the app loads it with `authenticate` and keeps it in its own request
+ * context (spec 05 FR-8).
+ */
 export interface BookingsService {
-  /** Loads the user from `X-User-Id` into the request context, or 401. */
-  authenticate(userId: string | undefined): Promise<void>;
+  /**
+   * The user with the id from `X-User-Id`, or `null` if it is missing,
+   * isn't a UUID or names no user; the app answers `401` then.
+   */
+  authenticate(userId: string | undefined): Promise<UserSummary | null>;
   listShowtimeSeats(showtimeId: string): Promise<ShowtimeSeatDto[]>;
-  create(input: CreateBookingInput): Promise<BookingDto>;
-  cancel(bookingId: string): Promise<BookingDto>;
-  listMine(): Promise<MyBookingDto[]>;
+  book(userId: string, input: CreateBookingInput): Promise<BookingDto>;
+  cancel(userId: string, bookingId: string): Promise<BookingDto>;
+  listMine(userId: string): Promise<MyBookingDto[]>;
 }

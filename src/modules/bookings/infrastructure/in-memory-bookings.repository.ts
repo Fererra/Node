@@ -6,7 +6,7 @@ import type {
   IdempotencyRecord,
   NewBooking,
   SaveResult,
-} from '../application/ports/bookings.repository.js';
+} from '@cinema/bookings';
 
 /** `booking_seat` primary key `(showtime_id, seat_id)`. */
 function seatSlot(showtimeId: string, seatId: string): string {

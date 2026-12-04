@@ -21,7 +21,11 @@ export default tseslint.config(
   {
     // NFR-4: errors reach the one global error handler; http and
     // application may throw, but never catch.
-    files: ['src/modules/*/http/**/*.ts', 'src/modules/*/application/**/*.ts'],
+    files: [
+      'src/modules/*/http/**/*.ts',
+      'src/modules/*/application/**/*.ts',
+      'packages/bookings/src/application/**/*.ts',
+    ],
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -42,7 +46,7 @@ export default tseslint.config(
   },
   {
     // Spec 03 AC-1: unit tests import nothing that does I/O.
-    files: ['test/unit/**/*.ts'],
+    files: ['test/unit/**/*.ts', 'packages/bookings/test/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

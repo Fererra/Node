@@ -62,7 +62,7 @@ const PREFIX = {
   booking: 'b7000000',
 };
 
-/** The app's request hash (src/modules/bookings/domain/booking.ts). */
+/** The app's request hash (packages/bookings/src/domain/booking.ts). */
 export function requestHash(
   /** @type {string} */ showtimeId,
   /** @type {string[]} */ seatIds,

@@ -7,12 +7,15 @@ import { sourceConditions } from './vitest.shared.js';
 export default defineConfig({
   ...sourceConditions,
   test: {
-    include: ['test/unit/**/*.test.ts'],
+    include: [
+      'test/unit/**/*.test.ts',
+      'packages/bookings/test/domain/**/*.test.ts',
+    ],
     coverage: {
       enabled: true,
       provider: 'v8',
       include: [
-        'src/modules/bookings/domain/**/*.ts',
+        'packages/bookings/src/domain/**/*.ts',
         'src/shared/retry.ts',
         'packages/kernel/src/**/*.ts',
       ],

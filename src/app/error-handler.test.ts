@@ -1,3 +1,10 @@
+import {
+  IdempotencyKeyReusedError,
+  NotFoundError as BookingsNotFoundError,
+  SeatNotInHallError,
+  SeatTakenError,
+  ShowtimeStartedError,
+} from '@cinema/bookings';
 import type { ErrorCode } from '@cinema/kernel';
 import { describe, expect, it } from 'vitest';
 import {
@@ -67,6 +74,48 @@ describe('global error handler', () => {
     expect(res.statusCode).toBe(status);
     await app.close();
   });
+
+  it.each([
+    ['SeatTakenError', new SeatTakenError(), 409],
+    ['ShowtimeStartedError', new ShowtimeStartedError(), 422],
+    ['SeatNotInHallError', new SeatNotInHallError(), 422],
+    ['IdempotencyKeyReusedError', new IdempotencyKeyReusedError(), 422],
+    ['NotFoundError', new BookingsNotFoundError('Booking'), 404],
+  ])(
+    'maps the bookings library error %s by its code',
+    async (_name, error, status) => {
+      const app = await appThrowing(error);
+      const res = await app.inject({
+        method: 'GET',
+        url: '/test/throw',
+        headers: { 'x-request-id': 'req-1' },
+      });
+      expect(res.statusCode).toBe(status);
+      expect(res.json()).toEqual({
+        error: { code: error.code, message: error.message, requestId: 'req-1' },
+      });
+      await app.close();
+    },
+  );
+
+  it.each([
+    ['a pg unique violation', '23505'],
+    ['a Node error', 'ERR_INVALID_ARG_TYPE'],
+    ['a code that only looks like ours', 'not_found'],
+  ])(
+    'answers 500 for %s (code %s is not in ErrorCode)',
+    async (_what, code) => {
+      const app = await appThrowing(
+        Object.assign(new Error('secret detail'), { code }),
+      );
+      const res = await app.inject({ method: 'GET', url: '/test/throw' });
+      expect(res.statusCode).toBe(500);
+      expect(res.json()).toMatchObject({
+        error: { code: 'INTERNAL_ERROR', message: 'Internal server error' },
+      });
+      await app.close();
+    },
+  );
 
   it('turns a database-unavailable error into 503 SERVICE_UNAVAILABLE (FR-9)', async () => {
     const refused = Object.assign(

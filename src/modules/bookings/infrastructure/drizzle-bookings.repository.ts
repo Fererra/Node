@@ -14,7 +14,7 @@ import type {
   IdempotencyRecord,
   NewBooking,
   SaveResult,
-} from '../application/ports/bookings.repository.js';
+} from '@cinema/bookings';
 
 /** The booking's seat ids, sorted, as one column: no query per booking. */
 const seatIdsColumn = sql<string[]>`coalesce(

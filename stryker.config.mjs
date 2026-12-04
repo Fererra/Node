@@ -5,8 +5,8 @@
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   mutate: [
-    'src/modules/bookings/domain/**/*.ts',
-    'src/modules/bookings/application/**/*.ts',
+    'packages/bookings/src/domain/**/*.ts',
+    'packages/bookings/src/application/**/*.ts',
     'src/shared/retry.ts',
     'packages/kernel/src/**/*.ts',
     '!**/*.test.ts',

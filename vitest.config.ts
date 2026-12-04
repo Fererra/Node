@@ -6,7 +6,12 @@ import { sourceConditions } from './vitest.shared.js';
 export default defineConfig({
   ...sourceConditions,
   test: {
-    include: ['src/**/*.test.ts', 'test/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: [
+      'src/**/*.test.ts',
+      'packages/*/test/**/*.test.ts',
+      'test/**/*.test.ts',
+      'scripts/**/*.test.mjs',
+    ],
     exclude: ['**/node_modules/**', '**/*.pg.test.ts', '**/*.e2e.test.ts'],
   },
 });

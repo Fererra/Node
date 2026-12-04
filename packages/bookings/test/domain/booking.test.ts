@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  requestHash,
-  sortSeatIds,
-} from '../../src/modules/bookings/domain/booking.js';
+import { requestHash, sortSeatIds } from '../../src/domain/booking.js';
 
 describe('requestHash', () => {
   it('is the same for [a,b] and [b,a]', () => {

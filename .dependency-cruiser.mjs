@@ -47,6 +47,9 @@ const sharedCore =
 /** The kernel package (@cinema/kernel). */
 const kernel = '^packages/kernel/';
 
+/** The bookings library (@cinema/bookings). */
+const bookingsPackage = '^packages/bookings/';
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 export default {
   forbidden: [
@@ -197,12 +200,39 @@ export default {
       to: { pathNot: kernel, dependencyTypesNot: ['core'] },
     },
     {
-      name: 'src-imports-packages-via-exports',
+      name: 'bookings-package-only-kernel-and-node',
       comment:
-        'src/ imports a package only through its exports (by package name), never by a path into it',
+        'packages/bookings imports only @cinema/kernel and Node built-ins: nothing from src/, drizzle-orm, pg or fastify',
       severity: 'error',
-      from: { path: '^src/' },
-      to: { path: '^packages/', dependencyTypesNot: ['aliased-workspace'] },
+      from: { path: bookingsPackage },
+      to: {
+        pathNot: [bookingsPackage, kernel],
+        dependencyTypesNot: ['core'],
+      },
+    },
+    {
+      name: 'bookings-package-layer-domain',
+      comment:
+        'domain of @cinema/bookings → only @cinema/kernel (and its own domain)',
+      severity: 'error',
+      from: { path: '^packages/bookings/src/domain/' },
+      to: {
+        pathNot: ['^packages/bookings/src/domain/', kernel],
+        dependencyTypesNot: ['core'],
+      },
+    },
+    {
+      name: 'packages-imported-via-exports',
+      comment:
+        'src/ and the packages import another package only through its exports (by package name), never by a path into it',
+      severity: 'error',
+      from: { path: '^(?:src|packages/([^/]+))/' },
+      to: {
+        path: '^packages/',
+        dependencyTypesNot: ['aliased-workspace'],
+        // A package's own files import each other by relative path.
+        pathNot: '^packages/$1/',
+      },
     },
 
     // Layers inside a module (other modules are covered above)
@@ -265,6 +295,12 @@ export default {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
+    // Read package.json files up to the root, so an import of a workspace
+    // package by name is "aliased-workspace" from a package too.
+    combinedDependencies: true,
+    // Like test/, a package's tests and tooling are not checked; its
+    // build output is not source.
+    exclude: { path: '^packages/[^/]+/(test/|dist/|vitest\\.config\\.ts$)' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: {

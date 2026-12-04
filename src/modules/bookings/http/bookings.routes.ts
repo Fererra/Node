@@ -3,9 +3,10 @@ import type {
   FastifyRequest,
   onRequestAsyncHookHandler,
 } from 'fastify';
-import { ValidationError } from '../../../shared/errors.js';
+import type { BookingsService } from '@cinema/bookings';
 import { UUID_PATTERN } from '@cinema/kernel';
-import type { BookingsService } from '../application/bookings.types.js';
+import { getContext, setCurrentUser } from '../../../shared/context.js';
+import { UnauthorizedError, ValidationError } from '../../../shared/errors.js';
 
 const uuid = { type: 'string', pattern: UUID_PATTERN } as const;
 
@@ -104,11 +105,25 @@ function userIdHeader(request: FastifyRequest): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+/**
+ * The user `loadUser` stored in the request context; the library gets it
+ * as an argument (spec 05 FR-8). Missing means no `loadUser` ran: 401.
+ */
+function currentUserId(): string {
+  const user = getContext()?.user;
+  if (!user) throw new UnauthorizedError();
+  return user.id;
+}
+
 export function bookingsRoutes(service: BookingsService): FastifyPluginAsync {
   // Route-level onRequest: runs before body parsing, so 401 comes before
-  // 400 (docs/api.md#users-and-request-ids).
-  const loadUser: onRequestAsyncHookHandler = (request) =>
-    service.authenticate(userIdHeader(request));
+  // 400 (docs/api.md#users-and-request-ids). The user goes into the
+  // request context, so log lines get its id (FR-8).
+  const loadUser: onRequestAsyncHookHandler = async (request) => {
+    const user = await service.authenticate(userIdHeader(request));
+    if (!user) throw new UnauthorizedError();
+    setCurrentUser(user);
+  };
 
   return (app) => {
     app.get<{ Params: { id: string } }>(
@@ -135,7 +150,7 @@ export function bookingsRoutes(service: BookingsService): FastifyPluginAsync {
       async (request, reply) => {
         const { showtimeId, seatIds } = request.body;
         request.log.debug({ seats: seatIds.length }, 'create booking request');
-        const booking = await service.create({
+        const booking = await service.book(currentUserId(), {
           showtimeId: showtimeId.toLowerCase(),
           seatIds: normalizeSeatIds(seatIds),
           idempotencyKey: request.headers['idempotency-key'],
@@ -150,7 +165,8 @@ export function bookingsRoutes(service: BookingsService): FastifyPluginAsync {
         onRequest: loadUser,
         schema: { params: idParams, response: { 200: bookingSchema } },
       },
-      (request) => service.cancel(request.params.id.toLowerCase()),
+      (request) =>
+        service.cancel(currentUserId(), request.params.id.toLowerCase()),
     );
 
     app.get(
@@ -161,7 +177,7 @@ export function bookingsRoutes(service: BookingsService): FastifyPluginAsync {
           response: { 200: { type: 'array', items: myBookingSchema } },
         },
       },
-      () => service.listMine(),
+      () => service.listMine(currentUserId()),
     );
 
     return Promise.resolve();

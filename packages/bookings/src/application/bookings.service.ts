@@ -1,18 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { Clock } from '../../../shared/clock.js';
-import {
-  getContext,
-  setCurrentUser,
-  type CurrentUser,
-} from '../../../shared/context.js';
-import { NotFoundError, UnauthorizedError } from '../../../shared/errors.js';
 import { hasStarted, isUuid } from '@cinema/kernel';
-import type { Logger } from '../../../shared/logger.js';
-import type { UnitOfWork } from '../../../shared/unit-of-work.js';
 import { requestHash, sortSeatIds } from '../domain/booking.js';
 import type { BookingDto, BookingsService } from './bookings.types.js';
 import {
   IdempotencyKeyReusedError,
+  NotFoundError,
   SeatNotInHallError,
   SeatTakenError,
   ShowtimeStartedError,
@@ -23,10 +15,14 @@ import type {
   IdempotencyRecord,
   NewBooking,
 } from './ports/bookings.repository.js';
+import type { Clock } from './ports/clock.port.js';
+import type { Logger } from './ports/logger.port.js';
 import type { SeatsPort } from './ports/seats.port.js';
 import type { ShowtimesPort } from './ports/showtimes.port.js';
+import type { UnitOfWork } from './ports/unit-of-work.port.js';
 import type { UsersPort } from './ports/users.port.js';
 
+/** Everything the library needs from outside (spec 05 FR-8, ADR-0009). */
 export interface BookingsServiceDeps {
   repository: BookingsRepository;
   showtimes: ShowtimesPort;
@@ -38,13 +34,6 @@ export interface BookingsServiceDeps {
 }
 
 type SeatInfo = BookingDto['seats'][number];
-
-/** Access check: every bookings use case except FR-3 needs a user. */
-function requireUser(): CurrentUser {
-  const user = getContext()?.user;
-  if (!user) throw new UnauthorizedError();
-  return user;
-}
 
 /** A value the data must have; missing means broken data -> 500. */
 function required<T>(value: T | undefined | null, what: string): T {
@@ -107,12 +96,8 @@ export function createBookingsService(
 
   return {
     async authenticate(userId) {
-      if (userId === undefined || !isUuid(userId)) {
-        throw new UnauthorizedError();
-      }
-      const user = await users.getById(userId.toLowerCase());
-      if (!user) throw new UnauthorizedError();
-      setCurrentUser(user);
+      if (userId === undefined || !isUuid(userId)) return null;
+      return users.getById(userId.toLowerCase());
     },
 
     async listShowtimeSeats(showtimeId) {
@@ -125,12 +110,11 @@ export function createBookingsService(
       return hallSeats.map((s) => ({ ...s, taken: taken.has(s.id) }));
     },
 
-    async create({ showtimeId, seatIds, idempotencyKey }) {
-      const user = requireUser();
+    async book(userId, { showtimeId, seatIds, idempotencyKey }) {
       const sorted = sortSeatIds(seatIds);
       const booking: NewBooking = {
         id: randomUUID(),
-        userId: user.id,
+        userId,
         showtimeId,
         seatIds: sorted,
         createdAt: clock.now(),
@@ -185,12 +169,11 @@ export function createBookingsService(
       });
     },
 
-    async cancel(bookingId) {
-      const user = requireUser();
+    async cancel(userId, bookingId) {
       return uow.run(async () => {
         const booking = await repository.getById(bookingId);
         // Someone else's booking is reported as missing, not forbidden.
-        if (!booking || booking.userId !== user.id) {
+        if (!booking || booking.userId !== userId) {
           throw new NotFoundError('Booking');
         }
         // Already cancelled: 200 with the same state, even after start.
@@ -213,9 +196,8 @@ export function createBookingsService(
       });
     },
 
-    async listMine() {
-      const user = requireUser();
-      const bookings = await repository.listByUser(user.id);
+    async listMine(userId) {
+      const bookings = await repository.listByUser(userId);
       if (bookings.length === 0) return [];
 
       const [showtimesById, seatsById] = await Promise.all([

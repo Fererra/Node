@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     include: [
       'src/**/*.test.ts',
+      'packages/bookings/test/application/**/*.test.ts',
       'scripts/**/*.test.mjs',
       'test/scenarios/**/*.test.ts',
       'test/app/**/*.test.ts',
@@ -18,7 +19,7 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: 'v8',
-      include: ['src/modules/bookings/application/**/*.ts'],
+      include: ['packages/bookings/src/application/**/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: [['text', { skipFull: false }]],
       reportsDirectory: 'coverage/app',

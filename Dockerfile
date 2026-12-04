@@ -9,6 +9,7 @@ WORKDIR /app
 # so npm ci links the packages into node_modules.
 COPY package.json package-lock.json ./
 COPY packages/kernel/package.json ./packages/kernel/
+COPY packages/bookings/package.json ./packages/bookings/
 # --ignore-scripts: `prepare` installs git hooks, not needed here.
 RUN npm ci --ignore-scripts
 COPY tsconfig.json tsconfig.build.json ./
@@ -21,6 +22,7 @@ FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/kernel/package.json ./packages/kernel/
+COPY packages/bookings/package.json ./packages/bookings/
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 FROM node:26-alpine
@@ -38,6 +40,8 @@ COPY --from=build /app/dist ./dist
 # link to them.
 COPY --from=build /app/packages/kernel/package.json ./packages/kernel/
 COPY --from=build /app/packages/kernel/dist ./packages/kernel/dist
+COPY --from=build /app/packages/bookings/package.json ./packages/bookings/
+COPY --from=build /app/packages/bookings/dist ./packages/bookings/dist
 COPY migrations ./migrations
 # Last, so a new commit doesn't invalidate the layers above.
 ARG GIT_SHA=unknown

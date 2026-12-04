@@ -4,7 +4,7 @@
 // three kinds of migrations applied, like the template.
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { requestHash } from '../../src/modules/bookings/domain/booking.js';
+import { requestHash } from '../../packages/bookings/src/domain/booking.js';
 import { runAllMigrations } from '../../src/shared/db/migrations/index.js';
 import {
   dataStats,
