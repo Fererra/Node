@@ -71,7 +71,7 @@ Markdown is formatted by Prettier like code. Docs written before the tooling exi
 - `npm run db:seed -- --yes` — load `buildSeed(now)` into the database in `DATABASE_URL` (prints the host and database; refuses without `--yes`); the E2E step of `make test` passes `--yes`; on staging run by hand from my machine with the external URL (it needs `?sslmode=verify-full`) set for that one command (`$env:DATABASE_URL = "…"; npm run db:seed -- --yes; Remove-Item Env:DATABASE_URL`), never stored in `.env`, because `npm start` migrates whatever `DATABASE_URL` points to
 - `npm run perf:data -- --yes` — build the perf template database and recreate `PERF_DATABASE_URL`'s database from it (spec 05 FR-1)
 - `make load` (= `npm run perf:load`) — the load test and its report (`OUT=<folder>`; `TARGET=staging` for the read-only staging run; `--quick` only to check the tooling, never for a baseline)
-- `make profile` (= `npm run perf:profile`) — the CPU profile and the profile summary of the 50-user step
+- `make profile` (= `npm run perf:profile`) — the CPU profile and the profile summary of the 50-user step; `npm run perf:profile -- --scenario=premiere` profiles one premiere run as a diagnostic of the peak
 - `npm run perf:explain` — the query plans of the capture visit
 - `docker build --build-arg GIT_SHA=$(git rev-parse --short=7 HEAD) -t cinema .` — build the image locally
 - `npm run format` — writes formatting fixes; for manual use only, never in hooks or CI
