@@ -22,11 +22,11 @@ A route lives in the module that owns the data it combines: `GET /showtimes/:id/
 
 From Lab 5 (spec 05, ADR-0009), the logic of `bookings` is a library:
 
-| Where                                    | What                                                                                                                                                                  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/kernel` (`@cinema/kernel`)     | the former `src/shared/kernel` (`compare`, `time`, `uuid`) and `ErrorCode`; no dependencies, no state                                                                 |
-| `packages/bookings` (`@cinema/bookings`) | the domain and the application of `bookings`: `createBookingsService(deps)`, the service interface, DTO types, `BookingStatus`, the ports and the error classes       |
-| `src/modules/bookings/`                  | the adapters: Fastify routes, the Drizzle and in-memory repositories, and `index.ts`, which picks the repository and calls the library's factory with the app's ports |
+| Where                                    | What                                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/kernel` (`@cinema/kernel`)     | the former `src/shared/kernel` (`compare`, `time`, `uuid`) and `ErrorCode`; no dependencies, no state                                                                                 |
+| `packages/bookings` (`@cinema/bookings`) | the domain and the application of `bookings`: `createBookingsService(deps)`, the service interface (with `authenticate`), DTO types, `BookingStatus`, the ports and the error classes |
+| `src/modules/bookings/`                  | the adapters: Fastify routes, the Drizzle and in-memory repositories, and `index.ts`, which picks the repository and calls the library's factory with the app's ports                 |
 
 Cross-module ports used in Lab 2 (batch where a list is involved):
 
@@ -55,7 +55,7 @@ Packages (from Lab 5):
 - `packages/kernel` imports nothing but Node built-ins (`node:*`).
 - `packages/bookings` imports only `@cinema/kernel` and Node built-ins: nothing from `src/` (including `src/shared`), `drizzle-orm`, `pg` or `fastify`.
 - Everything the library needs from outside comes in through `createBookingsService(deps)`: the repository, the unit of work, the clock, the logger and the ports to `showtimes`, `seats` and `users`. The app's existing implementations satisfy them structurally.
-- The current user is an argument of the library's methods (`book`, `cancel`, `listMine`); the routes read it from the request context and answer `401` themselves if it is missing.
+- The current user is an argument of the library's methods (`book`, `cancel`, `listMine`). `authenticate(userId)` returns the user or `null`; the routes' hook answers `401` on `null` and stores the user in the request context.
 - The library's errors extend `BookingsError` with a `code` of type `ErrorCode`; the global error handler maps any error whose `code` is in `ErrorCode`.
 - `src/` imports a package only through its `exports`. Each package's `exports` has a `"source"` condition (TypeScript sources, for typecheck, tests and dependency-cruiser) and a `"default"` one (`dist`, for Node at runtime); the app's build compiles against the declarations (spec 05 FR-9).
 
