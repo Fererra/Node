@@ -105,6 +105,12 @@ Statements per request, counted by `test/pg/query-counts.pg.test.ts` (the user l
 
 The threshold goes on the premiere's median p95 of `POST /bookings`: below 369.6 minus the tolerance `max(31.4, 37.0)` = 37.0, so below 332.6. It is in `perf/threshold.json` (all responses, against `baseline/report.json`), so `make load` fails if it is not met; a test in `scripts/perf/report-lib.test.mjs` checks that it comes out as 332.6 and that `after-move/` (363.6) doesn't meet it. The test that fails if the cause returns is the FR-10 block of `test/pg/query-counts.pg.test.ts`: the seat map must run exactly 3 statements, the booking 8 and the cancellation 7.
 
+The lean port alone did not meet the threshold (`after-lean-port/`, against `after-move/`). It cut the work per request: in the premiere profile, CPU 3.55 -> 2.86 ms per request, connection acquisitions 3.73 -> 2.57 per request, throughput 251 -> 311 requests/s. But the premiere's median p95 of `POST /bookings` is 395.1 (358.1–416.5), not below 332.6. A booking still takes two connections, one for the user lookup and one for the transaction, and waits for each about as long as before (connection wait p50 108.3 against 102.3), because Node is still CPU-bound (89.2 % of its one CPU). The next step is therefore prepared statements, not the pool size or the logging:
+
+- the pool is not the limit, Node is: the server sees 5.44 app sessions idle and 3.77 idle in transaction on average while 92.7 requests wait, so connections are free but the event loop doesn't get to hand them out; more connections would add sessions that wait for the same CPU;
+- the logging is small: pino is 0.14 s and the synchronous stdout write (`writeFileUtf8`) about 0.18 s of the run's 10.7 s CPU;
+- `drizzle-orm` is the largest CPU item, 2.07 s of 10.7 s, most of it building SQL on every call (`is` 0.52 s, `buildQueryFromSourceParams` 0.30 s). A prepared statement is built once and then only gets its values, and it is also parsed and planned once per connection on the server (bottleneck 3).
+
 ## Audit (AC-10)
 
 Filled in after `after-move/` and `after-fix/`.
