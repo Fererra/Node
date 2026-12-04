@@ -4,7 +4,7 @@ import type {
   onRequestAsyncHookHandler,
 } from 'fastify';
 import { ValidationError } from '../../../shared/errors.js';
-import { UUID_PATTERN } from '../../../shared/kernel/uuid.js';
+import { UUID_PATTERN } from '@cinema/kernel';
 import type { BookingsService } from '../application/bookings.types.js';
 
 const uuid = { type: 'string', pattern: UUID_PATTERN } as const;

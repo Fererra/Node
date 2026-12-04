@@ -6,7 +6,7 @@ import {
   bookingSeat,
   idempotencyKey,
 } from '../../../shared/db/schema/bookings.js';
-import { compareText } from '../../../shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 import type { Logger } from '../../../shared/logger.js';
 import type {
   BookingRecord,

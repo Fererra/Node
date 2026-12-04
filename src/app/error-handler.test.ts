@@ -1,10 +1,10 @@
+import type { ErrorCode } from '@cinema/kernel';
 import { describe, expect, it } from 'vitest';
 import {
   AppError,
   NotFoundError,
   ServiceUnavailableError,
   UnauthorizedError,
-  type ErrorCode,
 } from '../shared/errors.js';
 import { buildApp } from './app.js';
 

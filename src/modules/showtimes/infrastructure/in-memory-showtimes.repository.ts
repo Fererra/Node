@@ -1,5 +1,4 @@
-import { compareText } from '../../../shared/kernel/compare.js';
-import { hasStarted } from '../../../shared/kernel/time.js';
+import { compareText, hasStarted } from '@cinema/kernel';
 import type {
   ShowtimeRecord,
   ShowtimesRepository,

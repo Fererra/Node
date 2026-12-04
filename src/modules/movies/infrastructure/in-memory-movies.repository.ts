@@ -1,4 +1,4 @@
-import { compareText } from '../../../shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 import type { MoviesRepository } from '../application/ports/movies.repository.js';
 import type { MovieDto, MovieSummary } from '../application/movies.types.js';
 import type { MoviesSeed } from './movies.seed.js';

@@ -1,6 +1,7 @@
+import type { ErrorCode } from '@cinema/kernel';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { isDatabaseUnavailableError } from '../shared/db/errors.js';
-import { AppError, type ErrorCode } from '../shared/errors.js';
+import { AppError } from '../shared/errors.js';
 
 /** HTTP status of each error code (docs/api.md#errors). */
 const STATUS_BY_CODE: Record<ErrorCode, number> = {

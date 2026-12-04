@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config';
+import { sourceConditions } from './vitest.shared.js';
 
 // `npm run test:coverage`: the in-memory tests outside test/unit/
 // (standards/checks.md#test-levels) with the bookings/application branch
 // threshold (spec 03 NFR-1).
 export default defineConfig({
+  ...sourceConditions,
   test: {
     include: [
       'src/**/*.test.ts',

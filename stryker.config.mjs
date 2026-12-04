@@ -8,7 +8,7 @@ export default {
     'src/modules/bookings/domain/**/*.ts',
     'src/modules/bookings/application/**/*.ts',
     'src/shared/retry.ts',
-    'src/shared/kernel/**/*.ts',
+    'packages/kernel/src/**/*.ts',
     '!**/*.test.ts',
   ],
   // The `npm test` set: unit and in-memory tests, no database.

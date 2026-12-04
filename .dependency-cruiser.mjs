@@ -44,6 +44,9 @@ const moduleIndex = '^src/modules/[^/]+/index\\.ts$';
 const sharedCore =
   '^src/shared/(context|unit-of-work|clock|retry|logger|errors)\\.ts$';
 
+/** The kernel package (@cinema/kernel). */
+const kernel = '^packages/kernel/';
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 export default {
   forbidden: [
@@ -122,21 +125,6 @@ export default {
       to: { path: '^src/(modules|app)/' },
     },
     {
-      name: 'shared-kernel-only-kernel',
-      comment: 'shared/kernel → nothing else in src (not the rest of shared)',
-      severity: 'error',
-      from: { path: '^src/shared/kernel/' },
-      to: { path: '^src/', pathNot: '^src/shared/kernel/' },
-    },
-    {
-      name: 'shared-kernel-no-npm',
-      comment: 'shared/kernel → no npm packages',
-      severity: 'error',
-      from: { path: '^src/shared/kernel/' },
-      to: { dependencyTypes: npmDependencyTypes },
-    },
-
-    {
       name: 'shared-core-no-npm',
       comment:
         'Shared ports and helpers (context, unit-of-work, clock, retry, logger, errors) → no npm packages',
@@ -147,10 +135,10 @@ export default {
     {
       name: 'shared-core-only-shared-core',
       comment:
-        'Shared ports and helpers import only each other and shared/kernel, so a port never pulls in an implementation',
+        'Shared ports and helpers import only each other (and @cinema/kernel), so a port never pulls in an implementation',
       severity: 'error',
       from: { path: sharedCore },
-      to: { path: '^src/', pathNot: [sharedCore, '^src/shared/kernel/'] },
+      to: { path: '^src/', pathNot: sharedCore },
     },
 
     // Database (NFR-2, AC-10)
@@ -200,6 +188,23 @@ export default {
       },
     },
 
+    // Packages (from Lab 5, spec 05 NFR-3)
+    {
+      name: 'shared-kernel-only-node-builtins',
+      comment: 'packages/kernel imports nothing but Node built-ins (node:*)',
+      severity: 'error',
+      from: { path: kernel },
+      to: { pathNot: kernel, dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'src-imports-packages-via-exports',
+      comment:
+        'src/ imports a package only through its exports (by package name), never by a path into it',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^packages/', dependencyTypesNot: ['aliased-workspace'] },
+    },
+
     // Layers inside a module (other modules are covered above)
     {
       name: 'layer-http',
@@ -233,12 +238,12 @@ export default {
     },
     {
       name: 'layer-domain',
-      comment: 'domain → only shared/kernel (and its own domain)',
+      comment: 'domain → only @cinema/kernel (and its own domain)',
       severity: 'error',
       from: { path: '^src/modules/([^/]+)/domain/' },
       to: {
-        path: '^src/',
-        pathNot: ['^src/shared/kernel/', '^src/modules/$1/domain/'],
+        path: '^(src|packages)/',
+        pathNot: [kernel, '^src/modules/$1/domain/'],
       },
     },
 
@@ -264,7 +269,16 @@ export default {
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+      // "source" first: workspace packages resolve to their TypeScript
+      // sources, so deps:check works before they are built (spec 05 FR-9).
+      conditionNames: [
+        'source',
+        'import',
+        'require',
+        'node',
+        'default',
+        'types',
+      ],
       extensions: ['.ts', '.js', '.mjs', '.cjs', '.d.ts'],
     },
   },

@@ -1,4 +1,4 @@
-import { compareText } from '../../../shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 import type { Logger } from '../../../shared/logger.js';
 import type {
   BookingRecord,

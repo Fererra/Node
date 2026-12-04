@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { compareText } from '../../../shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 
 export type BookingStatus = 'RESERVED' | 'CANCELLED';
 

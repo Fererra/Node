@@ -6,8 +6,7 @@ import {
   type CurrentUser,
 } from '../../../shared/context.js';
 import { NotFoundError, UnauthorizedError } from '../../../shared/errors.js';
-import { hasStarted } from '../../../shared/kernel/time.js';
-import { isUuid } from '../../../shared/kernel/uuid.js';
+import { hasStarted, isUuid } from '@cinema/kernel';
 import type { Logger } from '../../../shared/logger.js';
 import type { UnitOfWork } from '../../../shared/unit-of-work.js';
 import { requestHash, sortSeatIds } from '../domain/booking.js';
