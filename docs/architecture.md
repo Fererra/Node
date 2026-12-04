@@ -28,16 +28,17 @@ From Lab 5 (spec 05, ADR-0009), the logic of `bookings` is a library:
 | `packages/bookings` (`@cinema/bookings`) | the domain and the application of `bookings`: `createBookingsService(deps)`, the service interface (with `authenticate`), DTO types, `BookingStatus`, the ports and the error classes |
 | `src/modules/bookings/`                  | the adapters: Fastify routes, the Drizzle and in-memory repositories, and `index.ts`, which picks the repository and calls the library's factory with the app's ports                 |
 
-Cross-module ports used in Lab 2 (batch where a list is involved):
+Cross-module ports used in Lab 2 (batch where a list is involved), and the lean `getSlot` of Lab 5:
 
-| Consumer    | Port method                | Returns                                                                           |
-| ----------- | -------------------------- | --------------------------------------------------------------------------------- |
-| `showtimes` | `seats.getHallsByIds(ids)` | `{ id, number }`                                                                  |
-| `showtimes` | `movies.getByIds(ids)`     | `{ id, title }`                                                                   |
-| `bookings`  | `showtimes.getByIds(ids)`  | `{ id, startsAt, hallId, hallNumber, movieTitle }` (titles batched from `movies`) |
-| `bookings`  | `seats.getByHall(hallId)`  | `{ id, row, number, type }` of the hall                                           |
-| `bookings`  | `seats.getByIds(ids)`      | `{ id, hallId, row, number }`                                                     |
-| `bookings`  | `users.getById(id)`        | `{ id, name }` (user loading for FR-4…FR-6)                                       |
+| Consumer    | Port method                | Returns                                                                                                                |
+| ----------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `showtimes` | `seats.getHallsByIds(ids)` | `{ id, number }`                                                                                                       |
+| `showtimes` | `movies.getByIds(ids)`     | `{ id, title }`                                                                                                        |
+| `bookings`  | `showtimes.getByIds(ids)`  | `{ id, startsAt, hallId, hallNumber, movieTitle }` (titles batched from `movies`); since Lab 5 only `GET /me/bookings` |
+| `bookings`  | `showtimes.getSlot(id)`    | `{ id, startsAt, hallId }` or `null`: one statement on `showtime` (Lab 5, FR-10)                                       |
+| `bookings`  | `seats.getByHall(hallId)`  | `{ id, row, number, type }` of the hall                                                                                |
+| `bookings`  | `seats.getByIds(ids)`      | `{ id, hallId, row, number }`                                                                                          |
+| `bookings`  | `users.getById(id)`        | `{ id, name }` (user loading for FR-4…FR-6)                                                                            |
 
 ## Rules
 
