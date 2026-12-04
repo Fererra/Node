@@ -93,6 +93,19 @@
       "values": {
         "count": 0
       }
+    },
+    "http_req_duration{scenario:premiere,endpoint:POST /bookings}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 28,
+        "p(95)": 110,
+        "p(99)": 190,
+        "max": 350,
+        "min": 1,
+        "avg": 28,
+        "count": 515
+      }
     }
   }
 }

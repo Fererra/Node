@@ -11,6 +11,7 @@ import {
   checkThreshold,
   endpointStats,
   median,
+  premiereAggregate,
   premiereStats,
   spread,
   targets,
@@ -125,6 +126,44 @@ describe('premiereStats', () => {
     expect(stats.created).toMatchObject({ count: 375, p95: 120 });
     expect(stats.taken).toMatchObject({ count: 140, p95: 90 });
     expect(stats.soldOutMs).toEqual([4200, 8100, 12500, 16900, null]);
+  });
+
+  it('also reads all POST /bookings together', () => {
+    const stats = premiereStats(fixture('premiere.json'), 5);
+    expect(stats.all).toMatchObject({ count: 515, p50: 28, p95: 110 });
+  });
+});
+
+describe('premiereAggregate', () => {
+  /** Three premiere runs: the fixture with p95 of 201 = 120, 130, 100. */
+  const runs = [120, 130, 100].map((p95, i) => {
+    const s = premiereStats(fixture('premiere.json'), 5);
+    return {
+      ...s,
+      created: { ...s.created, p95 },
+      all: { ...s.all, p95: p95 - 10, count: 500 + i },
+    };
+  });
+
+  it('gives the median and spread over the runs for 201, 409 and all', () => {
+    const agg = premiereAggregate(runs);
+    expect(agg.created?.p95).toMatchObject({
+      median: 120,
+      spread: { min: 100, max: 130, width: 30 },
+      repeats: [120, 130, 100],
+    });
+    expect(agg.taken?.p95.median).toBe(90);
+    expect(agg.all?.p95.median).toBe(110);
+    expect(agg.all?.count.median).toBe(501);
+    // The tolerance of a premiere metric comes from its own runs.
+    expect(tolerance(/** @type {any} */ (agg.created?.p95))).toBe(30);
+  });
+
+  it('leaves out a series the runs do not have (older reports)', () => {
+    const old = runs.map(({ created, taken }) => ({ created, taken }));
+    const agg = premiereAggregate(old);
+    expect(agg.all).toBeUndefined();
+    expect(agg.created?.p50.median).toBe(30);
   });
 });
 
@@ -252,6 +291,10 @@ describe('buildReport', () => {
     );
     expect(md).toContain('`/version` = `abc1234`');
     expect(md).toContain('None configured');
+    expect(md).toContain(
+      '| `201` | 375 (375–375) | 30.0 (30.0–30.0) | 120.0 (120.0–120.0) |',
+    );
+    expect(json.premiereAggregate.all.p95.median).toBe(110);
   });
 
   it('checks a configured threshold against a baseline report', () => {

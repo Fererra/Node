@@ -275,20 +275,36 @@ export function checkThreshold(steps, threshold) {
   return { ...threshold, limit, p95, met: p95 < limit };
 }
 
+/** Latency stats of one premiere series (201, 409, or all bookings). */
+export const PREMIERE_STATS = /** @type {const} */ ([
+  'count',
+  'p50',
+  'p95',
+  'p99',
+  'max',
+]);
+
+/** The premiere series: by status, and all `POST /bookings` together. */
+export const PREMIERE_SERIES = /** @type {const} */ ([
+  'created',
+  'taken',
+  'all',
+]);
+
 /**
- * The premiere numbers of one run: counts and latency of 201 and 409,
- * and when each premiere was first seen sold out (ms from the start).
+ * The premiere numbers of one run: counts and latency of 201, of 409 and
+ * of all `POST /bookings`, and when each premiere was first seen sold
+ * out (ms from the start).
  *
  * @param {Summary} summary
  * @param {number} premieres
  */
 export function premiereStats(summary, premieres) {
-  /** @param {number} status */
-  const byStatus = (status) => {
-    const v = values(
-      summary,
-      `http_req_duration{scenario:premiere,endpoint:POST /bookings,status:${String(status)}}`,
-    );
+  const bookings =
+    'http_req_duration{scenario:premiere,endpoint:POST /bookings';
+  /** @param {string} name */
+  const series = (name) => {
+    const v = values(summary, name);
     return {
       count: v?.count ?? 0,
       p50: v?.['p(50)'] ?? NaN,
@@ -302,9 +318,40 @@ export function premiereStats(summary, premieres) {
     return v && (v.count ?? 0) > 0 ? (v.min ?? NaN) : null;
   });
   return {
-    created: byStatus(201),
-    taken: byStatus(409),
+    created: series(`${bookings},status:201}`),
+    taken: series(`${bookings},status:409}`),
+    all: series(`${bookings}}`),
     soldOutMs,
     unexpected: unexpectedShare(summary, 'premiere'),
   };
+}
+
+/**
+ * Median and spread over the premiere runs of every series and stat
+ * (FR-10, AC-9, "Tolerance": the three premiere runs for a premiere
+ * metric). A series a run doesn't have (e.g. `all` in a report written
+ * before it existed) is left out.
+ *
+ * @param {Partial<Record<(typeof PREMIERE_SERIES)[number], Record<(typeof PREMIERE_STATS)[number], number>>>[]} runs
+ * @returns {Partial<Record<(typeof PREMIERE_SERIES)[number], Record<(typeof PREMIERE_STATS)[number], Aggregate>>>}
+ */
+export function premiereAggregate(runs) {
+  /** @type {Record<string, Record<string, Aggregate>>} */
+  const out = {};
+  for (const name of PREMIERE_SERIES) {
+    const present = runs.map((r) => r[name]).filter((s) => s !== undefined);
+    if (present.length === 0) continue;
+    /** @type {Record<string, Aggregate>} */
+    const stats = {};
+    for (const stat of PREMIERE_STATS) {
+      const list = present.map((s) => s[stat]);
+      stats[stat] = {
+        median: median(list),
+        spread: spread(list),
+        repeats: list,
+      };
+    }
+    out[name] = stats;
+  }
+  return out;
 }

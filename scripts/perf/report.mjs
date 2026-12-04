@@ -16,6 +16,7 @@ import {
   checkThreshold,
   endpointStats,
   ENDPOINTS,
+  premiereAggregate,
   premiereStats,
   requestMix,
   sameTop3,
@@ -272,6 +273,14 @@ export function buildReport(
       return s;
     });
     json.premiere = stats;
+    const agg = premiereAggregate(stats);
+    json.premiereAggregate = agg;
+    /** @type {[keyof typeof agg, string][]} */
+    const series = [
+      ['created', '`201`'],
+      ['taken', '`409 SEAT_TAKEN`'],
+      ['all', 'all `POST /bookings`'],
+    ];
     const sec = (/** @type {number | null} */ n) =>
       n === null ? 'not sold out' : `${(n / 1000).toFixed(1)} s`;
     sections.push(
@@ -302,6 +311,28 @@ export function buildReport(
       ),
       '',
       'Sold out: the first time a virtual user saw fewer than 2 free seats, from the start of the run.',
+      '',
+      `### \`POST /bookings\` over the ${String(stats.length)} premiere run${stats.length === 1 ? '' : 's'}`,
+      '',
+      'Median of the runs with the spread (min–max); the tolerance of a premiere metric comes from these runs.',
+      '',
+      table(
+        ['Responses', 'count', 'p50', 'p95', 'p99', 'max'],
+        series.flatMap(([key, label]) => {
+          const a = agg[key];
+          if (!a) return [];
+          return [
+            [
+              label,
+              cell(a.count, (n) => n.toFixed(0)),
+              cell(a.p50),
+              cell(a.p95),
+              cell(a.p99),
+              cell(a.max),
+            ],
+          ];
+        }),
+      ),
     );
   }
 
