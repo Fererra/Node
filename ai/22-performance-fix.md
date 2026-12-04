@@ -176,3 +176,32 @@ Format, lint, typecheck, deps and build all passed inside `check`.
 - **The baseline "Top 3" counts don't match the test's.** In `docs/perf/README.md`, bottleneck 3 says "booking 9 + `BEGIN` / `COMMIT`; cancellation 6 + `BEGIN` / `COMMIT`", which is 11 and 8. The capture before the change measured 10 and 9: booking 8 + `BEGIN` / `COMMIT`, cancellation 7 + `BEGIN` / `COMMIT`, with the user lookup in both. The totals are the same, 19, so one statement may have been counted on the wrong request when the README was written. I didn't change "Top 3", because it describes the baseline. Do you want it corrected?
 - **Is the lean port enough?** It removes 2 of the 3 showtime-lookup statements from each request. That should shorten the pool queue, but whether the premiere p95 of `POST /bookings` falls below 332.6 ms is for your after-fix run to show. If it doesn't, the README's next steps are the pool size and the request logging. Moving the showtime lookup in `book` and `cancel` out of the transaction, so it doesn't hold a connection, would be another option.
 - **`book` and `cancel` read the slot inside the transaction.** I kept the order of checks in `docs/api.md` and ADR-0004. The slot read is now one statement, so it holds the transaction's connection for less time, but it still holds it.
+
+## Follow-up
+
+### Prompt
+
+> Two things before I push:
+>
+> 1. The `npm run perf:load -- --quick` run: did it finish, did the threshold check run, and what did it print (met / not met, exit code)? Quick numbers are not comparable, so a "not met" there is fine; I only need to know the check runs and that nothing was written to docs/perf/.
+> 2. Yes, correct "Top 3" bottleneck 3 in docs/perf/README.md, in its own commit: "seat map 5; booking 8 + `BEGIN` / `COMMIT`; cancellation 7 + `BEGIN` / `COMMIT`", with a short note that the counts were corrected from the statement capture of test/pg/query-counts.pg.test.ts on the code before the fix (first written as 9 and 6). Commit: docs(perf): correct the baseline statement counts of booking and cancel
+>
+> Append both answers to your report.
+
+### Answer
+
+**1. The quick load run** finished, all three repeats and all three premiere runs, with no broken run. The threshold check ran:
+
+- the report's "Threshold (FR-10)" section reads: "`POST /bookings` (all responses) in the premiere runs: median p95 816.0 must be below 369.6 - 37.0 = 332.6 ms: not met.";
+- `perf:load` printed: "perf:load: the threshold on POST /bookings (all responses) in the premiere runs is not met (816.0 >= 332.6 ms)";
+- exit code **1**, which is what FR-3 asks for when the threshold isn't met.
+
+The run wrote only to its run folder, `perf/out/load-2026-12-04T15-53-36-954Z/`, because no `--out` was given; `perf/out/` is git-ignored. `git status` showed nothing changed in `docs/perf/` after the run. The 816.0 ms is a quick-run number (5 s of warm-up, 15 s of measurement, a dirty tree), not comparable with the baseline.
+
+**2. The "Top 3" correction:**
+
+- **The row:** the row for bottleneck 3 in `docs/perf/README.md` now reads "seat map 5; booking 8 + `BEGIN` / `COMMIT`; cancellation 7 + `BEGIN` / `COMMIT`".
+- **The note:** a short note under the table says the booking and cancellation counts were corrected from the statement capture of `test/pg/query-counts.pg.test.ts` on the code before the fix, with the user lookup included, and that they were first written as 9 and 6.
+- **What stayed:** nothing else in the section changed, and neither did the audit section.
+
+Commit: `18ad21c` docs(perf): correct the baseline statement counts of booking and cancel. This settles the first of the open questions above.
