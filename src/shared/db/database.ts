@@ -13,6 +13,13 @@ export interface PostgresStorage {
 export interface DatabaseHandle {
   db: Database;
   pool: pg.Pool;
+  /**
+   * Runs `work` on one connection from the pool, then releases it.
+   * `work` gets a Drizzle instance on that connection, the same one every
+   * time the pool hands the connection out, so statements prepared on it
+   * (shared/db/prepared.ts) are built once per connection.
+   */
+  withConnection<T>(work: (connection: Database) => Promise<T>): Promise<T>;
   /** `SELECT now()`: rejects if the database is unavailable (NFR-5). */
   checkConnection(): Promise<Date>;
   close(): Promise<void>;
@@ -47,18 +54,33 @@ export function createDatabase({
     log.warn({ err }, 'idle database connection failed');
   });
 
-  const db = drizzle({
-    client: pool,
-    logger: {
-      logQuery(query) {
-        log.debug({ query }, 'db query');
-      },
+  const logger = {
+    logQuery(query: string) {
+      log.debug({ query }, 'db query');
     },
-  });
+  };
+  const db = drizzle({ client: pool, logger });
+
+  // pg-pool reuses its client objects, so this holds at most `max`
+  // instances; a client the pool closes is dropped with its entry.
+  const onConnection = new WeakMap<pg.PoolClient, Database>();
 
   return {
     db,
     pool,
+    async withConnection(work) {
+      const client = await pool.connect();
+      try {
+        let connection = onConnection.get(client);
+        if (!connection) {
+          connection = drizzle({ client, logger });
+          onConnection.set(client, connection);
+        }
+        return await work(connection);
+      } finally {
+        client.release();
+      }
+    },
     async checkConnection() {
       const result = await pool.query<{ now: Date }>('SELECT now() AS now');
       const row = result.rows[0];

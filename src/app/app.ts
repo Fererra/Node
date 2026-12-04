@@ -93,7 +93,7 @@ export function buildApp({
       log,
       max: dbPoolMax,
     });
-    uow = createDbUnitOfWork(database.db, log);
+    uow = createDbUnitOfWork(database, log);
     stores = storages({ kind: 'postgres', db: database.db });
     app.addHook('onReady', async () => {
       const now = await database.checkConnection();
