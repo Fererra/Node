@@ -13,7 +13,7 @@
 // once the app is ready), with pg_stat_activity of the app's sessions
 // sampled from the host for the row-lock waits (scripts/perf/pg-waits.mjs);
 // writes profile-premiere.md and profile-premiere.json.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   APP_URL_IN_NETWORK,
@@ -29,6 +29,7 @@ import {
   writableDir,
 } from './common.mjs';
 import { perfData } from './data.mjs';
+import { writeFormatted } from './format.mjs';
 import { startWaitSampler } from './pg-waits.mjs';
 import { premiereStats } from './report-lib.mjs';
 import { gitTag, k6, restartApp, stopApp } from './load.mjs';
@@ -194,8 +195,8 @@ if (import.meta.main) {
         '\n\n> **Check run with shortened durations (`--quick`): not a baseline.**\n\n',
       );
     }
-    writeFileSync(join(out, `${base}.md`), markdown);
-    writeFileSync(
+    await writeFormatted(join(out, `${base}.md`), markdown);
+    await writeFormatted(
       join(out, `${base}.json`),
       `${JSON.stringify(
         premiere ? { ...summary, waits, premiere: k6Summary } : summary,

@@ -11,9 +11,10 @@
 //   { "scenario": "premiere", "endpoint": "POST /bookings",
 //     "status": "all", "baseline": "docs/perf/baseline/report.json" }
 // ("scenario" defaults to "typical"; "status" is "all", "201" or "409").
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from './common.mjs';
+import { writeFormatted } from './format.mjs';
 import {
   aggregate,
   byP95,
@@ -148,13 +149,14 @@ function environmentSection(meta) {
 }
 
 /**
- * Builds the report of a run folder; returns what decides the exit code.
+ * Builds the report of a run folder, formatted by Prettier; returns what
+ * decides the exit code.
  *
  * @param {string} runDir
  * @param {string} outDir
  * @param {{ thresholdFile?: string }} [options]
  */
-export function buildReport(
+export async function buildReport(
   runDir,
   outDir,
   { thresholdFile = THRESHOLD_FILE } = {},
@@ -401,8 +403,8 @@ export function buildReport(
   );
 
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'report.md'), `${sections.join('\n')}\n`);
-  writeFileSync(
+  await writeFormatted(join(outDir, 'report.md'), `${sections.join('\n')}\n`);
+  await writeFormatted(
     join(outDir, 'report.json'),
     `${JSON.stringify(json, null, 2)}\n`,
   );
@@ -417,7 +419,7 @@ if (import.meta.main) {
     );
     process.exit(1);
   }
-  const { broken, threshold } = buildReport(args.run, args.out);
+  const { broken, threshold } = await buildReport(args.run, args.out);
   console.log(`report written to ${args.out}`);
   if (broken.length > 0 || threshold?.met === false) process.exitCode = 1;
 }

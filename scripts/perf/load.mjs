@@ -475,7 +475,7 @@ if (import.meta.main) {
       args.target === 'staging'
         ? await loadStaging(options)
         : await loadLocal(options);
-    const { broken, threshold } = buildReport(runDir, outDir);
+    const { broken, threshold } = await buildReport(runDir, outDir);
     console.log(`\nperf:load: raw k6 output in ${runDir}, report in ${outDir}`);
     if (broken.length > 0) {
       console.error(

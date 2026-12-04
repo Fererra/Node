@@ -7,7 +7,7 @@
 // explain.json into --out (default: the run folder under perf/out/).
 //
 //   npm run perf:explain -- [--out=docs/perf/baseline]
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 import {
@@ -24,6 +24,7 @@ import {
   replayQueries,
   SEQ_SCAN_REMOVED_ROWS,
 } from './explain-lib.mjs';
+import { writeFormatted } from './format.mjs';
 import { k6, stopApp } from './load.mjs';
 import { mark, outputFiles, startInstrumented } from './profile.mjs';
 
@@ -208,8 +209,8 @@ if (import.meta.main) {
     });
     const out = typeof args.out === 'string' ? args.out : app.dir;
     writableDir(out);
-    writeFileSync(join(out, 'explain.md'), markdown);
-    writeFileSync(
+    await writeFormatted(join(out, 'explain.md'), markdown);
+    await writeFormatted(
       join(out, 'explain.json'),
       `${JSON.stringify(replayed, null, 2)}\n`,
     );

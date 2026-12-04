@@ -4,6 +4,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import * as prettier from 'prettier';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildReport } from './report.mjs';
 import {
@@ -304,6 +305,16 @@ describe('buildReport', () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
+  /**
+   * A written report.md with runs of spaces collapsed: Prettier pads the
+   * table cells to the column width.
+   *
+   * @param {string} path
+   */
+  function readMarkdown(path) {
+    return readFileSync(path, 'utf8').replaceAll(/ {2,}/g, ' ');
+  }
+
   /** @param {Record<string, unknown>} [extra] */
   function runFolder(extra = {}) {
     dir = mkdtempSync(join(tmpdir(), 'perf-report-'));
@@ -363,10 +374,10 @@ describe('buildReport', () => {
     return dir;
   }
 
-  it('writes the medians, targets, premiere and environment; the 2 % premiere breaks the run', () => {
+  it('writes the medians, targets, premiere and environment; the 2 % premiere breaks the run', async () => {
     const folder = runFolder();
     const out = join(folder, 'report');
-    const result = buildReport(folder, out, {
+    const result = await buildReport(folder, out, {
       thresholdFile: join(folder, 'none.json'),
     });
     expect(result.broken).toEqual([
@@ -380,7 +391,7 @@ describe('buildReport', () => {
       'GET /showtimes/:id/seats',
       'GET /movies',
     ]);
-    const md = readFileSync(join(out, 'report.md'), 'utf8');
+    const md = readMarkdown(join(out, 'report.md'));
     expect(md).toContain(
       '| `GET /movies` | 20.0 (18.0–22.0) | 100.0 (90.0–120.0) |',
     );
@@ -390,12 +401,20 @@ describe('buildReport', () => {
       '| `201` | 375 (375–375) | 30.0 (30.0–30.0) | 120.0 (120.0–120.0) |',
     );
     expect(json.premiereAggregate.all.p95.median).toBe(110);
+    // Written as Prettier formats them, so a direct report.mjs call
+    // passes the pre-commit hook.
+    for (const name of ['report.md', 'report.json']) {
+      const path = join(out, name);
+      expect(
+        await prettier.check(readFileSync(path, 'utf8'), { filepath: path }),
+      ).toBe(true);
+    }
   });
 
-  it('checks a configured threshold against a baseline report', () => {
+  it('checks a configured threshold against a baseline report', async () => {
     const folder = runFolder();
     const baselineOut = join(folder, 'baseline');
-    buildReport(folder, baselineOut, {
+    await buildReport(folder, baselineOut, {
       thresholdFile: join(folder, 'none.json'),
     });
     const thresholdFile = join(folder, 'threshold.json');
@@ -407,16 +426,16 @@ describe('buildReport', () => {
         baseline: join(baselineOut, 'report.json'),
       }),
     );
-    const result = buildReport(folder, join(folder, 'after'), {
+    const result = await buildReport(folder, join(folder, 'after'), {
       thresholdFile,
     });
     expect(result.threshold).toMatchObject({ limit: 70, p95: 100, met: false });
   });
 
-  it('checks a premiere threshold against a baseline report', () => {
+  it('checks a premiere threshold against a baseline report', async () => {
     const folder = runFolder();
     const baselineOut = join(folder, 'baseline');
-    buildReport(folder, baselineOut, {
+    await buildReport(folder, baselineOut, {
       thresholdFile: join(folder, 'none.json'),
     });
     const thresholdFile = join(folder, 'threshold.json');
@@ -428,7 +447,7 @@ describe('buildReport', () => {
         baseline: join(baselineOut, 'report.json'),
       }),
     );
-    const result = buildReport(folder, join(folder, 'after'), {
+    const result = await buildReport(folder, join(folder, 'after'), {
       thresholdFile,
     });
     // One premiere run: spread 0, so the tolerance is 10 % of 110.
@@ -439,13 +458,13 @@ describe('buildReport', () => {
       met: false,
     });
     expect(result.threshold?.limit).toBeCloseTo(99);
-    const md = readFileSync(join(folder, 'after', 'report.md'), 'utf8');
+    const md = readMarkdown(join(folder, 'after', 'report.md'));
     expect(md).toContain(
       '`POST /bookings` (all responses) in the premiere runs: median p95 110.0 must be below 110.0 - 11.0 = 99.0 ms: not met.',
     );
   });
 
-  it('describes only the load generator for the staging control run', () => {
+  it('describes only the load generator for the staging control run', async () => {
     const folder = runFolder({
       kind: 'staging',
       environment: {
@@ -457,10 +476,10 @@ describe('buildReport', () => {
         postgresSettings: [{ name: 'work_mem', setting: '4096', unit: 'kB' }],
       },
     });
-    buildReport(folder, join(folder, 'out'), {
+    await buildReport(folder, join(folder, 'out'), {
       thresholdFile: join(folder, 'none.json'),
     });
-    const md = readFileSync(join(folder, 'out', 'report.md'), 'utf8');
+    const md = readMarkdown(join(folder, 'out', 'report.md'));
     expect(md).toContain('# Staging control run');
     expect(md).toContain('staging, `/version` = `abc1234`');
     expect(md).toContain('- k6 ran on: CPU (8 logical CPUs), 16 GB RAM, Linux');
@@ -479,12 +498,12 @@ describe('buildReport', () => {
     }
   });
 
-  it('counts a k6 error as a broken run', () => {
+  it('counts a k6 error as a broken run', async () => {
     const folder = runFolder();
     const meta = JSON.parse(readFileSync(join(folder, 'meta.json'), 'utf8'));
     meta.runs[0].k6Exit = 107;
     writeFileSync(join(folder, 'meta.json'), JSON.stringify(meta));
-    const { broken } = buildReport(folder, join(folder, 'out'), {
+    const { broken } = await buildReport(folder, join(folder, 'out'), {
       thresholdFile: join(folder, 'none.json'),
     });
     expect(broken).toContain('typical, repeat 1, 50 VUs: k6 exited with 107');
