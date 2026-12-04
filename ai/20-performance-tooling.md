@@ -95,3 +95,75 @@ About **27–30 minutes**:
 6. **"About 39 %" occupancy:** only holds because cancelled bookings hold no seats. That's true in the app, but the spec could say so.
 
 The check run's numbers aren't a baseline, but one thing showed: `GET /movies` had a p95 of about 280 ms at 50 virtual users while every other endpoint stayed under 60 ms.
+
+## Prompt 2
+
+> The baseline showed that the typical scenario is far from its limits and the real bottleneck is the premiere: POST /bookings p50 ~290 ms there against 13 ms in the typical run, with 409s as slow as 201s. I updated the spec (committed): FR-4, FR-6, FR-10, Tolerance, AC-3, AC-5, AC-9. Please implement only these changes:
+>
+> 1. npm run perf:profile -- --scenario=premiere: one premiere run with the same image, limits, --cpu-prof and preload, writing profile-premiere.md (and .json) next to profile.md. It must also show what the waiting time consists of: connection wait at pool.connect, the pool's waiting count, and time spent waiting for row locks if the preload can see it (for example from pg_stat_activity wait events sampled during the run, or by timing statements); say what you used.
+> 2. The premiere section of the load report: the median and spread over the three runs for the 201 and 409 latencies (p50, p95, p99, max), so FR-10 and AC-9 can use the premiere's median p95 and its tolerance.
+> 3. The threshold check (FR-10) accepts either the typical 50-user step or the premiere as its scenario.
+> 4. The staging report: drop the local environment lines (Compose, same machine, container limits) for --target=staging.
+>
+> Same rules as before: conventional commits, npm run test:all before each commit that touches code, don't push, don't run anything against staging, don't change docs. Report what changed.
+
+## Answer 2
+
+I made all four changes in 5 commits on `lab5-performance`. Nothing is pushed, docs are unchanged, nothing ran against staging, and `npm run test:all` passed before each commit.
+
+| Commit    | Change                                                             |
+| --------- | ------------------------------------------------------------------ |
+| `96cbfe6` | (2) Premiere medians and spread in the load report                 |
+| `cddec01` | (3) The FR-10 threshold works for the typical step or the premiere |
+| `378618f` | (4) The staging report describes only the load generator           |
+| `3af0444` | (1a) Row-lock wait sampler (`scripts/perf/pg-waits.mjs`)           |
+| `37291c1` | (1b) `npm run perf:profile -- --scenario=premiere`                 |
+
+### 1. Premiere profile
+
+- **The run:** one premiere run, 100 users, with the same image, limits, `--cpu-prof` and preload as the typical profile. It writes `profile-premiere.md` and `profile-premiere.json` into `--out`.
+- **The mark:** there's no warm-up, so the mark is sent as soon as the app is ready, before k6 starts. The first 2–3 seconds therefore have no requests, and the report says so.
+- **`--quick`:** refused with `--scenario=premiere`, because a premiere run is already short.
+- **Same sections as `profile.md`,** plus this run's 201/409 counts and sold-out times. Memory is shown every second instead of every 10 s.
+- **What the waiting consists of** comes from three sources:
+  - **The preload:** it times every `pool.connect`; the report also gives the total and the time per request.
+  - **The pool's waiting count:** the preload samples it every 100 ms.
+  - **Statement times at `Client.query`:** a table of the slowest statements by total time, with p50, p95 and max. Any wait for a row lock is included in these times.
+- **Row-lock waits:** the preload only sees the pool, so `pg_stat_activity` is sampled from the host instead: every 50 ms on its own connection, recording the app's sessions by state and wait event. Lock waits (`wait_event_type = Lock`) are listed by event and by statement. These session times are estimates (number of samples × interval), and the report says so.
+
+### 2. Load report, premiere section
+
+After the per-run table there is a median (min–max) table over the runs: count, p50, p95, p99 and max for the 201s, the 409s and all `POST /bookings` together. `report.json` holds the same numbers as `premiereAggregate`.
+
+### 3. Threshold
+
+`perf/threshold.json` takes a `scenario`:
+
+- `"typical"` (the default, so existing configs still work) with `endpoint` and `step`;
+- `"premiere"` with `endpoint: "POST /bookings"` and `status`: `"all"` (the default), `"201"` or `"409"`.
+
+The baseline median and the tolerance come from the same scenario, as the updated Tolerance rule says. A wrong endpoint, scenario or status is rejected.
+
+### 4. Staging report
+
+For `--target=staging` the environment section has only the staging `/version`, the machine k6 ran on, the k6 version and the host CPU load. The intro line says the run was GET-only against the public staging URL. Checked by regenerating the report from the existing staging run folder into a scratch folder.
+
+### What I ran
+
+One local premiere profile into `perf/out/` (a check, not a baseline):
+
+- CPU was about 90 % of the app's one CPU;
+- up to 157 requests waited for a connection, with a p50 wait of 107 ms at `pool.connect`;
+- row-lock waits were only about 0.1 s of session time;
+- about 3.7 sessions on average were "idle in transaction".
+
+So in this run the premiere's waiting was mostly the queue for a pool connection, not row locks.
+
+### For you to do
+
+- **Premiere profile into docs/perf**, from a clean tree (the check run showed `/version` as `378618f-dirty`):
+  `npm run perf:profile -- --scenario=premiere --out=docs/perf/baseline`
+- **The committed baseline `report.json` has no `premiereAggregate` yet.** A premiere threshold with status 201 or 409 still works, because the medians are computed from the stored runs; status `"all"` needs the report regenerated (this also adds the new table to `report.md`):
+  `node scripts/perf/report.mjs --run=perf/out/load-2026-12-04T07-40-44-057Z --out=docs/perf/baseline`
+- **The staging report**, to apply the new environment section:
+  `node scripts/perf/report.mjs --run=perf/out/staging-2026-12-04T12-07-19-003Z --out=docs/perf/staging`
