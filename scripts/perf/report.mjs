@@ -64,7 +64,47 @@ function table(header, rows) {
 }
 
 /** @param {any} meta */
+function hostCpuSection(meta) {
+  return [
+    '### Host CPU load',
+    '',
+    'Busy share of all host CPUs: 5 s before each run, and the average and peak (5 s samples) during it.',
+    '',
+    table(
+      ['Run', 'Before', 'During (avg)', 'During (peak)'],
+      meta.runs.map((/** @type {any} */ r) => [
+        r.label,
+        pct(r.cpuBefore),
+        pct(r.cpuDuring?.avg),
+        pct(r.cpuDuring?.max),
+      ]),
+    ),
+  ].join('\n');
+}
+
+/**
+ * The staging control run measures the deployed service, so only the
+ * load generator's side is described: no Compose, container limits or
+ * local PostgreSQL (FR-6).
+ *
+ * @param {any} meta
+ */
+function stagingEnvironmentSection(meta) {
+  const e = meta.environment;
+  return [
+    '## Environment',
+    '',
+    `- Measured instance: staging, \`/version\` = \`${meta.version}\``,
+    `- k6 ran on: ${e.machine.cpu} (${String(e.machine.cores)} logical CPUs), ${String(e.machine.memoryGb)} GB RAM, ${e.machine.os}`,
+    `- k6: ${e.k6}`,
+    '',
+    hostCpuSection(meta),
+  ].join('\n');
+}
+
+/** @param {any} meta */
 function environmentSection(meta) {
+  if (meta.kind === 'staging') return stagingEnvironmentSection(meta);
   const e = meta.environment;
   const lines = [
     '## Environment',
@@ -103,22 +143,7 @@ function environmentSection(meta) {
       ),
     );
   }
-  lines.push(
-    '',
-    '### Host CPU load',
-    '',
-    'Busy share of all host CPUs: 5 s before each run, and the average and peak (5 s samples) during it.',
-    '',
-    table(
-      ['Run', 'Before', 'During (avg)', 'During (peak)'],
-      meta.runs.map((/** @type {any} */ r) => [
-        r.label,
-        pct(r.cpuBefore),
-        pct(r.cpuDuring?.avg),
-        pct(r.cpuDuring?.max),
-      ]),
-    ),
-  );
+  lines.push('', hostCpuSection(meta));
   return lines.join('\n');
 }
 
@@ -155,7 +180,9 @@ export function buildReport(
   }
   sections.push(
     '',
-    `Each cell is the median of the repeats with the spread (min–max) in brackets; latencies in ms. Warm-up: ${String(meta.warmupSeconds)} s, not counted; measured: ${String(meta.measureSeconds)} s per run.`,
+    meta.kind === 'staging'
+      ? `Read-only (GET requests only), against the public staging URL; latencies in ms. The waking request was sent before the run and is not counted; measured: ${String(meta.measureSeconds)} s.`
+      : `Each cell is the median of the repeats with the spread (min–max) in brackets; latencies in ms. Warm-up: ${String(meta.warmupSeconds)} s, not counted; measured: ${String(meta.measureSeconds)} s per run.`,
   );
 
   /** @type {Record<string, any>} */

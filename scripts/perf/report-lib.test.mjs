@@ -445,6 +445,40 @@ describe('buildReport', () => {
     );
   });
 
+  it('describes only the load generator for the staging control run', () => {
+    const folder = runFolder({
+      kind: 'staging',
+      environment: {
+        machine: { cpu: 'CPU', cores: 8, memoryGb: 16, os: 'Linux' },
+        k6: 'k6 v1.8.3',
+        // Even if the meta had them, the local stack is not described.
+        limits: { app: '1 CPU', postgres: '2 CPU', k6: 'none' },
+        poolMax: 10,
+        postgresSettings: [{ name: 'work_mem', setting: '4096', unit: 'kB' }],
+      },
+    });
+    buildReport(folder, join(folder, 'out'), {
+      thresholdFile: join(folder, 'none.json'),
+    });
+    const md = readFileSync(join(folder, 'out', 'report.md'), 'utf8');
+    expect(md).toContain('# Staging control run');
+    expect(md).toContain('staging, `/version` = `abc1234`');
+    expect(md).toContain('- k6 ran on: CPU (8 logical CPUs), 16 GB RAM, Linux');
+    expect(md).toContain('### Host CPU load');
+    for (const local of [
+      'Docker Compose',
+      'same machine',
+      'Container limits',
+      'DB_POOL_MAX',
+      'PostgreSQL settings',
+      'Node ',
+      'Threshold (FR-10)',
+      'Targets at',
+    ]) {
+      expect(md).not.toContain(local);
+    }
+  });
+
   it('counts a k6 error as a broken run', () => {
     const folder = runFolder();
     const meta = JSON.parse(readFileSync(join(folder, 'meta.json'), 'utf8'));

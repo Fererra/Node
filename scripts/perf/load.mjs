@@ -435,8 +435,6 @@ async function loadStaging({ out, quick, command }) {
             memoryGb: Math.round(os.totalmem() / 1024 ** 3),
             os: `${os.type()} ${os.release()} (${os.arch()})`,
           },
-          node: 'staging image',
-          postgres: 'Render Postgres',
           k6: k6Version,
         },
         runs: [
