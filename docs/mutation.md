@@ -100,3 +100,11 @@ Spec 05 FR-9, ADR-0009. The same scope at the new paths: `packages/bookings/src/
 All 6 survivors change log message strings, which no test asserts: acceptable, as the log-message survivors of Lab 3.
 
 On the first run after the move the score was 78.26 %, below the 80 % threshold, because Stryker's sandbox copy still imported the original package files through `node_modules/@cinema/*`, so kernel mutants had no coverage and the app's tests never saw the bookings mutants. Stryker now runs in place (`stryker.config.mjs`).
+
+## After the fix of the top bottleneck (Lab 5, FR-10)
+
+The same scope; `reports/mutation/mutation.json` and `mutation.html` are now this run.
+
+104 killed, 2 timeout, 6 survived, 0 no coverage. Score: **94.64 %** (kernel 100 %, bookings 95.45 %, `shared/retry.ts` 90.63 %).
+
+The 6 survivors are the same log message strings as after the move, at the same lines. The 3 fewer killed mutants were on the `[showtime] = await showtimes.getByIds([id])` lookups of the seat map, the booking and the cancellation, which `getSlot(id)` replaced; no mutant of the new code survived.
