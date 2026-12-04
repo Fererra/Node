@@ -1,6 +1,7 @@
-import { and, asc, eq, gt, inArray } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import { executor } from '../../../shared/db/executor.js';
+import { prepared } from '../../../shared/db/prepared.js';
 import { showtime } from '../../../shared/db/schema/showtimes.js';
 import type {
   ShowtimeRecord,
@@ -13,6 +14,18 @@ const columns = {
   hallId: showtime.hallId,
   startsAt: showtime.startsAt,
 };
+
+/**
+ * One showtime: behind `getSlot`, read by the seat map, the booking and
+ * the cancellation (spec 05 FR-10).
+ */
+const showtimeById = prepared((db) =>
+  db
+    .select(columns)
+    .from(showtime)
+    .where(eq(showtime.id, sql.placeholder('id')))
+    .prepare('showtimes_by_id'),
+);
 
 export class DrizzleShowtimesRepository implements ShowtimesRepository {
   readonly #db: Database;
@@ -38,10 +51,7 @@ export class DrizzleShowtimesRepository implements ShowtimesRepository {
   }
 
   async getById(id: string): Promise<ShowtimeRecord | null> {
-    const [row] = await executor(this.#db)
-      .select(columns)
-      .from(showtime)
-      .where(eq(showtime.id, id));
+    const [row] = await showtimeById(this.#db).execute({ id });
     return row ?? null;
   }
 }
