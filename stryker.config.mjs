@@ -23,6 +23,12 @@ export default {
   thresholds: { high: 90, low: 80, break: 80 },
   // Generated folders only (standards/checks.md#test-levels).
   ignorePatterns: ['dist', 'coverage', 'reports'],
+  // In place, not in a sandbox copy: the workspace packages are linked
+  // into node_modules (node_modules/@cinema/* -> packages/*), so from a
+  // sandbox the app's tests would import the original, unmutated package
+  // files (spec 05 FR-9). Stryker restores the files when it ends; don't
+  // run anything else on the checkout meanwhile.
+  inPlace: true,
   tempDirName: '.stryker-tmp',
   cleanTempDir: true,
 };
