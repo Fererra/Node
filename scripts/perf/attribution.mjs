@@ -202,9 +202,22 @@ export function databaseTime(attributed) {
 }
 
 /**
+ * The workspace packages (spec 05 FR-8) and the module they count for:
+ * the bookings library is the `bookings` module, and the kernel is the
+ * former `src/shared/kernel`, so the baseline and later profiles group
+ * the same code the same way.
+ */
+const PACKAGE_MODULES = new Map([
+  ['bookings', 'bookings'],
+  ['kernel', 'shared'],
+]);
+
+/**
  * The module of a CPU profile frame, by its file path: a module under
- * dist/modules/<module>/ (or src/modules/), `app`, `shared`, an npm
- * package, Node internals, or a V8 pseudo-frame like `(garbage collector)`.
+ * dist/modules/<module>/ (or src/modules/), a workspace package under
+ * packages/<name>/ (or node_modules/@cinema/<name>/), `app`, `shared`,
+ * an npm package, Node internals, or a V8 pseudo-frame like
+ * `(garbage collector)`.
  *
  * @param {string} url
  * @param {string} functionName
@@ -214,6 +227,11 @@ export function moduleOfFrame(url, functionName) {
   const path = url.replace(/^file:\/\//, '');
   const own = /\/(?:dist|src)\/(modules)\/([^/]+)\//.exec(path);
   if (own?.[2]) return own[2];
+  const workspace = /\/(?:packages|node_modules\/@cinema)\/([^/]+)\//.exec(
+    path,
+  );
+  const packageModule = workspace?.[1] && PACKAGE_MODULES.get(workspace[1]);
+  if (packageModule) return packageModule;
   const area = /\/(?:dist|src)\/(app|shared)\//.exec(path);
   if (area?.[1]) return area[1];
   const pkg = /\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path);

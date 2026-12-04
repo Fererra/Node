@@ -198,6 +198,17 @@ describe('moduleOfFrame', () => {
       'f',
       'bookings',
     ],
+    [
+      'file:///app/packages/bookings/dist/application/bookings.service.js',
+      'f',
+      'bookings',
+    ],
+    [
+      'file:///app/node_modules/@cinema/bookings/dist/domain/booking.js',
+      'f',
+      'bookings',
+    ],
+    ['file:///app/packages/kernel/dist/uuid.js', 'f', 'shared'],
     ['file:///app/dist/shared/db/executor.js', 'f', 'shared'],
     ['file:///app/dist/app/app.js', 'f', 'app'],
     ['file:///app/node_modules/pg/lib/client.js', 'f', 'npm: pg'],
