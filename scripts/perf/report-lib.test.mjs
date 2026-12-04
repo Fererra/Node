@@ -170,10 +170,11 @@ describe('premiereAggregate', () => {
 describe('the FR-10 threshold', () => {
   const baseline = { steps: { 50: step50 } };
 
-  it('is the baseline median p95 minus the tolerance', () => {
+  it('is the baseline median p95 minus the tolerance (typical by default)', () => {
     expect(
       thresholdFromBaseline({ endpoint: 'GET /movies', step: 50 }, baseline),
     ).toEqual({
+      scenario: 'typical',
       endpoint: 'GET /movies',
       step: 50,
       baselineMedianP95: 100,
@@ -183,22 +184,116 @@ describe('the FR-10 threshold', () => {
 
   it('is met only below that limit', () => {
     const threshold = thresholdFromBaseline(
-      { endpoint: 'GET /movies', step: 50 },
+      { scenario: 'typical', endpoint: 'GET /movies', step: 50 },
       baseline,
     );
     const at = (/** @type {number} */ p95) =>
       checkThreshold(
-        { 50: { 'GET /movies': { p95: { median: p95 } } } },
+        { steps: { 50: { 'GET /movies': { p95: { median: p95 } } } } },
         threshold,
       );
     expect(at(69.9)).toMatchObject({ limit: 70, met: true });
     expect(at(70)?.met).toBe(false);
     // The baseline itself doesn't meet it.
-    expect(checkThreshold(baseline.steps, threshold)?.met).toBe(false);
+    expect(checkThreshold(baseline, threshold)?.met).toBe(false);
   });
 
   it('is not checked while none is configured', () => {
-    expect(checkThreshold(baseline.steps, undefined)).toBeUndefined();
+    expect(checkThreshold(baseline, undefined)).toBeUndefined();
+  });
+
+  describe('in the premiere', () => {
+    // Three premiere runs, p95 of all POST /bookings 110, 120, 100.
+    const runs = [110, 120, 100].map((p95) => {
+      const s = premiereStats(fixture('premiere.json'), 5);
+      return { ...s, all: { ...s.all, p95 } };
+    });
+    const premiereBaseline = {
+      steps: {},
+      premiere: runs,
+      premiereAggregate: premiereAggregate(runs),
+    };
+
+    it('uses the median p95 of the premiere runs and their own tolerance', () => {
+      expect(
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'POST /bookings' },
+          premiereBaseline,
+        ),
+      ).toEqual({
+        scenario: 'premiere',
+        endpoint: 'POST /bookings',
+        status: 'all',
+        baselineMedianP95: 110,
+        // max(spread 20, 10 % of 110)
+        tolerance: 20,
+      });
+    });
+
+    it("is met only below the limit, on this run's premiere median", () => {
+      const threshold = thresholdFromBaseline(
+        { scenario: 'premiere', endpoint: 'POST /bookings', status: 'all' },
+        premiereBaseline,
+      );
+      const at = (/** @type {number} */ p95) =>
+        checkThreshold(
+          { steps: {}, premiereAggregate: { all: { p95: { median: p95 } } } },
+          threshold,
+        );
+      expect(at(89.9)).toMatchObject({ limit: 90, met: true });
+      expect(at(90)?.met).toBe(false);
+      // The typical steps don't count for a premiere threshold.
+      expect(checkThreshold(baseline, threshold)?.met).toBe(false);
+    });
+
+    it('can protect the 201s or the 409s on their own', () => {
+      expect(
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'POST /bookings', status: 409 },
+          premiereBaseline,
+        ),
+      ).toMatchObject({ status: '409', baselineMedianP95: 90, tolerance: 9 });
+    });
+
+    it('computes the premiere medians of a report written before premiereAggregate', () => {
+      const old = {
+        steps: {},
+        premiere: runs.map(({ created, taken }) => ({ created, taken })),
+      };
+      expect(
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'POST /bookings', status: '201' },
+          old,
+        ),
+      ).toMatchObject({ baselineMedianP95: 120 });
+      expect(() =>
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'POST /bookings' },
+          old,
+        ),
+      ).toThrow(/write it again from its run folder/);
+    });
+
+    it('rejects another endpoint, scenario or status', () => {
+      expect(() =>
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'GET /movies' },
+          premiereBaseline,
+        ),
+      ).toThrow(/only "POST \/bookings"/);
+      expect(() =>
+        thresholdFromBaseline(
+          { scenario: 'peak', endpoint: 'GET /movies' },
+          baseline,
+        ),
+      ).toThrow(/scenario must be/);
+      expect(() =>
+        thresholdFromBaseline(
+          { scenario: 'premiere', endpoint: 'POST /bookings', status: 500 },
+          premiereBaseline,
+        ),
+      ).toThrow(/status must be/);
+    });
   });
 });
 
@@ -316,6 +411,38 @@ describe('buildReport', () => {
       thresholdFile,
     });
     expect(result.threshold).toMatchObject({ limit: 70, p95: 100, met: false });
+  });
+
+  it('checks a premiere threshold against a baseline report', () => {
+    const folder = runFolder();
+    const baselineOut = join(folder, 'baseline');
+    buildReport(folder, baselineOut, {
+      thresholdFile: join(folder, 'none.json'),
+    });
+    const thresholdFile = join(folder, 'threshold.json');
+    writeFileSync(
+      thresholdFile,
+      JSON.stringify({
+        scenario: 'premiere',
+        endpoint: 'POST /bookings',
+        baseline: join(baselineOut, 'report.json'),
+      }),
+    );
+    const result = buildReport(folder, join(folder, 'after'), {
+      thresholdFile,
+    });
+    // One premiere run: spread 0, so the tolerance is 10 % of 110.
+    expect(result.threshold).toMatchObject({
+      scenario: 'premiere',
+      baselineMedianP95: 110,
+      p95: 110,
+      met: false,
+    });
+    expect(result.threshold?.limit).toBeCloseTo(99);
+    const md = readFileSync(join(folder, 'after', 'report.md'), 'utf8');
+    expect(md).toContain(
+      '`POST /bookings` (all responses) in the premiere runs: median p95 110.0 must be below 110.0 - 11.0 = 99.0 ms: not met.',
+    );
   });
 
   it('counts a k6 error as a broken run', () => {

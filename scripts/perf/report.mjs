@@ -5,8 +5,12 @@
 //   node scripts/perf/report.mjs --run=perf/out/load-<time> --out=<folder>
 //
 // The FR-10 threshold is checked only when perf/threshold.json exists
-// (after the fix): { "endpoint": "...", "step": 50, "baseline":
-// "docs/perf/baseline/report.json" }.
+// (after the fix), for the typical 50-user step or the premiere runs:
+//   { "scenario": "typical", "endpoint": "GET /movies", "step": 50,
+//     "baseline": "docs/perf/baseline/report.json" }
+//   { "scenario": "premiere", "endpoint": "POST /bookings",
+//     "status": "all", "baseline": "docs/perf/baseline/report.json" }
+// ("scenario" defaults to "typical"; "status" is "all", "201" or "409").
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from './common.mjs';
@@ -14,6 +18,7 @@ import {
   aggregate,
   byP95,
   checkThreshold,
+  describeTarget,
   endpointStats,
   ENDPOINTS,
   premiereAggregate,
@@ -341,7 +346,7 @@ export function buildReport(
   if (meta.kind !== 'staging' && existsSync(thresholdFile)) {
     const config = readJson(thresholdFile);
     threshold = checkThreshold(
-      json.steps,
+      json,
       thresholdFromBaseline(config, readJson(config.baseline)),
     );
   }
@@ -352,7 +357,7 @@ export function buildReport(
       '## Threshold (FR-10)',
       '',
       threshold
-        ? `\`${threshold.endpoint}\` at ${String(threshold.step)} virtual users: median p95 ${ms(threshold.p95)} must be below ${ms(threshold.baselineMedianP95)} - ${ms(threshold.tolerance)} = ${ms(threshold.limit)} ms: ${met(threshold.met)}.`
+        ? `${describeTarget(threshold)}: median p95 ${ms(threshold.p95)} must be below ${ms(threshold.baselineMedianP95)} - ${ms(threshold.tolerance)} = ${ms(threshold.limit)} ms: ${met(threshold.met)}.`
         : `None configured (\`${thresholdFile}\` doesn't exist): not checked.`,
     );
   }

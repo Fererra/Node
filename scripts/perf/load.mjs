@@ -34,6 +34,7 @@ import {
   writableDir,
 } from './common.mjs';
 import { DATA_FILE, perfData } from './data.mjs';
+import { describeTarget } from './report-lib.mjs';
 import { buildReport } from './report.mjs';
 
 export const STEPS = [10, 50, 100];
@@ -486,7 +487,7 @@ if (import.meta.main) {
     }
     if (threshold?.met === false) {
       console.error(
-        `perf:load: the threshold on ${threshold.endpoint} is not met (${threshold.p95.toFixed(1)} >= ${threshold.limit.toFixed(1)} ms)`,
+        `perf:load: the threshold on ${describeTarget(threshold).replaceAll('`', '')} is not met (${threshold.p95.toFixed(1)} >= ${threshold.limit.toFixed(1)} ms)`,
       );
       process.exitCode = 1;
     }

@@ -232,46 +232,117 @@ export function sameTop3(repeats, aggregated) {
 }
 
 /**
- * @typedef {{ endpoint: string, step: number, baselineMedianP95: number, tolerance: number }} Threshold
+ * @typedef {{ scenario: 'typical', endpoint: string, step: number } | { scenario: 'premiere', endpoint: 'POST /bookings', status: 'all' | '201' | '409' }} ThresholdTarget
+ * @typedef {ThresholdTarget & { baselineMedianP95: number, tolerance: number }} Threshold
  */
+
+/** The premiere series of a `status` in perf/threshold.json. */
+const SERIES_OF_STATUS = /** @type {const} */ ({
+  all: 'all',
+  201: 'created',
+  409: 'taken',
+});
+
+/**
+ * What a threshold config (perf/threshold.json) protects: the 50-user
+ * step of the typical scenario (the default) or the premiere runs, where
+ * only `POST /bookings` is measured by status (FR-10).
+ *
+ * @param {{ scenario?: string, endpoint: string, step?: number, status?: string | number }} config
+ * @returns {ThresholdTarget}
+ */
+export function thresholdTarget(config) {
+  const scenario = config.scenario ?? 'typical';
+  if (scenario === 'typical') {
+    return {
+      scenario,
+      endpoint: config.endpoint,
+      step: config.step ?? TARGET_STEP,
+    };
+  }
+  if (scenario !== 'premiere') {
+    throw new Error(
+      `threshold: scenario must be "typical" or "premiere", got ${JSON.stringify(scenario)}`,
+    );
+  }
+  if (config.endpoint !== 'POST /bookings') {
+    throw new Error(
+      'threshold: in the premiere only "POST /bookings" has a threshold',
+    );
+  }
+  const status = String(config.status ?? 'all');
+  if (status !== 'all' && status !== '201' && status !== '409') {
+    throw new Error(
+      `threshold: status must be "all", "201" or "409", got ${JSON.stringify(config.status)}`,
+    );
+  }
+  return { scenario, endpoint: 'POST /bookings', status };
+}
+
+/**
+ * The aggregate p95 a threshold looks at, in a report's JSON; for the
+ * premiere it is computed from the runs when the report predates
+ * `premiereAggregate`.
+ *
+ * @param {any} report report.json
+ * @param {ThresholdTarget} target
+ * @returns {Aggregate | undefined}
+ */
+function thresholdP95(report, target) {
+  if (target.scenario === 'typical') {
+    return report.steps?.[String(target.step)]?.[target.endpoint]?.p95;
+  }
+  const aggregated =
+    report.premiereAggregate ?? premiereAggregate(report.premiere ?? []);
+  return aggregated[SERIES_OF_STATUS[target.status]]?.p95;
+}
+
+/** @param {ThresholdTarget} target */
+export function describeTarget(target) {
+  return target.scenario === 'typical'
+    ? `\`${target.endpoint}\` at ${String(target.step)} virtual users (typical)`
+    : `\`POST /bookings\` (${target.status === 'all' ? 'all responses' : target.status}) in the premiere runs`;
+}
 
 /**
  * The threshold of FR-10, from a baseline report's JSON (report.json):
- * the median p95 of the three repeats must be below the baseline median
- * p95 minus the tolerance.
+ * the median p95 of the three repeats or premiere runs must be below the
+ * baseline median p95 minus the tolerance, both from the same scenario.
  *
- * @param {{ endpoint: string, step: number }} config
- * @param {{ steps: Record<string, ReturnType<typeof aggregate>> }} baselineReport
+ * @param {{ scenario?: string, endpoint: string, step?: number, status?: string | number }} config
+ * @param {any} baselineReport
  * @returns {Threshold}
  */
 export function thresholdFromBaseline(config, baselineReport) {
-  const stats =
-    baselineReport.steps[String(config.step)]?.[config.endpoint]?.p95;
+  const target = thresholdTarget(config);
+  const stats = thresholdP95(baselineReport, target);
   if (!stats) {
+    const hint =
+      target.scenario === 'premiere' && target.status === 'all'
+        ? ': it was written before all POST /bookings were aggregated; write it again from its run folder (node scripts/perf/report.mjs --run=<run folder> --out=<baseline folder>) or use status 201 or 409'
+        : '';
     throw new Error(
-      `the baseline has no p95 for ${config.endpoint} at ${String(config.step)} virtual users`,
+      `the baseline has no p95 for ${describeTarget(target)}${hint}`,
     );
   }
   return {
-    endpoint: config.endpoint,
-    step: config.step,
+    ...target,
     baselineMedianP95: stats.median,
     tolerance: tolerance(stats),
   };
 }
 
 /**
- * Checks the FR-10 threshold on this run's medians. `undefined` while no
- * threshold is configured (before the fix).
+ * Checks the FR-10 threshold on this run's report JSON. `undefined`
+ * while no threshold is configured (before the fix).
  *
- * @param {Record<string, ReturnType<typeof aggregate>>} steps
+ * @param {any} report this run's report.json (steps, premiereAggregate)
  * @param {Threshold | undefined} threshold
  */
-export function checkThreshold(steps, threshold) {
+export function checkThreshold(report, threshold) {
   if (!threshold) return undefined;
   const limit = threshold.baselineMedianP95 - threshold.tolerance;
-  const p95 =
-    steps[String(threshold.step)]?.[threshold.endpoint]?.p95.median ?? NaN;
+  const p95 = thresholdP95(report, threshold)?.median ?? NaN;
   return { ...threshold, limit, p95, met: p95 < limit };
 }
 
