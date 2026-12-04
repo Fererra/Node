@@ -90,10 +90,18 @@ From the typical 50-user profile and the load report; a criterion a module can't
 
 The top bottleneck is the queue for connections at the peak. The fix starts inside `bookings`, so its effect can be measured on its own:
 
-- a lean port to `showtimes` that returns only what `bookings` needs (id, start, hall), so the seat map drops from 5 statements to 3 and the booking and the cancellation lose two each;
+- a lean port to `showtimes` that returns only what `bookings` needs: `ShowtimesPort.getSlot(id)` returns `{ id, startsAt, hallId }` or `null`, one statement on `showtime` without the movie and hall lookups (ADR-0009). The seat map, the booking and the cancellation use it; only `GET /me/bookings`, which shows the movie title, keeps `getByIds`;
 - measured after the move, before any change to shared configuration; the pool size and the request logging are changed only if the numbers show the lean port isn't enough.
 
-The threshold goes on the premiere's median p95 of `POST /bookings`: below 369.6 minus the tolerance `max(31.4, 37.0)` = 37.0, so below 332.6. The test checks the number of statements of the seat map.
+Statements per request, counted by `test/pg/query-counts.pg.test.ts` (the user lookup and `BEGIN` / `COMMIT` included):
+
+| Request                     | With `getByIds` | With `getSlot` |
+| --------------------------- | --------------- | -------------- |
+| `GET /showtimes/:id/seats`  | 5               | 3              |
+| `POST /bookings` (`201`)    | 10              | 8              |
+| `POST /bookings/:id/cancel` | 9               | 7              |
+
+The threshold goes on the premiere's median p95 of `POST /bookings`: below 369.6 minus the tolerance `max(31.4, 37.0)` = 37.0, so below 332.6. It is in `perf/threshold.json` (all responses, against `baseline/report.json`), so `make load` fails if it is not met; a test in `scripts/perf/report-lib.test.mjs` checks that it comes out as 332.6 and that `after-move/` (363.6) doesn't meet it. The test that fails if the cause returns is the FR-10 block of `test/pg/query-counts.pg.test.ts`: the seat map must run exactly 3 statements, the booking 8 and the cancellation 7.
 
 ## Audit (AC-10)
 
