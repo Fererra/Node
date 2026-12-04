@@ -79,3 +79,26 @@ The bookings move is done in six commits on `lab5-performance`, not pushed. `npm
   - The library's public API lists no `authenticate`. The decision you made (it returns the user or `null`, and the routes answer 401) isn't written down.
   - Nothing mentions that Stryker can't use a sandbox with workspace links.
 - **Spec 05 FR-9:** it says Stryker resolves `"source"`. That alone wasn't enough; Stryker also had to run in place to test the packages.
+
+## Review round 1
+
+### Prompt
+
+> Two follow-ups:
+>
+> 1. Add vite as a direct devDependency, pinned to the version already installed, since vitest.shared.ts imports from it.
+> 2. Write the new mutation report from your final run into reports/mutation/ (mutation.json and mutation.html), replacing the old one; keep before.json as it is. I'll update docs/mutation.md myself.
+>
+> Same rules: separate conventional commits, npm run test:all before the commit that touches package.json, don't push.
+
+### Answer
+
+Both follow-ups are committed separately on `lab5-performance`, not pushed:
+
+1. **`bd38f0b` build(deps):** `vite` is now a devDependency pinned to `8.3.5`, the version already installed. In the lockfile, only the `"peer": true` flags on `vite` and its dependencies go away; no version changes. `npm run test:all` passed before the commit (unit 37, in-memory 314, func 99, E2E 5).
+
+2. **`88c06b3` test(mutation):** `reports/mutation/mutation.json` and `mutation.html` are replaced with the new report; `before.json` is untouched. Score: **94.78 %** (107 killed, 2 timeouts, 6 survivors, none uncovered).
+   - **The files come from a new run, not literally the final one.** From the final run I had kept only the JSON, so its HTML was gone.
+   - I re-ran Stryker on the same code. All 223 mutants came out the same as in the final run: same file, location, mutator, replacement and status. So the result is identical to the final run's, and the two committed files are from the same run.
+
+The re-run again left two `stryker-setup-*.js` files in the repo root. Git already ignores them, and I deleted them. The tree is clean.
