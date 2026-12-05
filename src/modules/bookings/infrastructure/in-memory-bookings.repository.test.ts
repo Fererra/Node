@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Logger } from '../../../shared/logger.js';
-import type { NewBooking } from '../application/ports/bookings.repository.js';
+import type { NewBooking } from '@cinema/bookings';
 import { InMemoryBookingsRepository } from './in-memory-bookings.repository.js';
 
 const silent: Logger = {

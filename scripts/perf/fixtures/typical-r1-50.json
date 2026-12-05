@@ -1,0 +1,111 @@
+{
+  "metrics": {
+    "http_req_duration{scenario:measure,endpoint:GET /movies}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 20,
+        "p(95)": 100,
+        "p(99)": 150,
+        "max": 300,
+        "min": 1,
+        "avg": 20,
+        "count": 2400
+      }
+    },
+    "http_reqs{scenario:measure,endpoint:GET /movies}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2400,
+        "rate": 16
+      }
+    },
+    "unexpected{scenario:measure,endpoint:GET /movies}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      }
+    },
+    "http_req_duration{scenario:measure,endpoint:GET /showtimes/:id/seats}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 40,
+        "p(95)": 180,
+        "p(99)": 250,
+        "max": 400,
+        "min": 1,
+        "avg": 40,
+        "count": 3600
+      }
+    },
+    "http_reqs{scenario:measure,endpoint:GET /showtimes/:id/seats}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 3600,
+        "rate": 24
+      }
+    },
+    "unexpected{scenario:measure,endpoint:GET /showtimes/:id/seats}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      }
+    },
+    "http_req_duration{scenario:measure,endpoint:POST /bookings}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(50)": 90,
+        "p(95)": 400,
+        "p(99)": 600,
+        "max": 900,
+        "min": 1,
+        "avg": 90,
+        "count": 780
+      }
+    },
+    "http_reqs{scenario:measure,endpoint:POST /bookings}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 780,
+        "rate": 5.2
+      }
+    },
+    "unexpected{scenario:measure,endpoint:POST /bookings}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.005,
+        "passes": 0,
+        "fails": 0
+      }
+    },
+    "http_reqs{scenario:measure}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 6780,
+        "rate": 45.2
+      }
+    },
+    "unexpected{scenario:measure}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.001,
+        "passes": 0,
+        "fails": 0
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { UUID_PATTERN } from '../../../shared/kernel/uuid.js';
+import { UUID_PATTERN } from '@cinema/kernel';
 import type { ShowtimesService } from '../application/showtimes.types.js';
 
 const idParams = {

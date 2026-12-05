@@ -29,6 +29,8 @@ export interface AppOptions {
   clock?: Clock;
   /** Required with `postgres`: `DATABASE_URL`, or `TEST_DATABASE_URL` in tests. */
   databaseUrl?: string;
+  /** Pool size with `postgres` (`DB_POOL_MAX`); default 10. */
+  dbPoolMax?: Config['dbPoolMax'];
 }
 
 /** Per-module storage options for the chosen storage. */
@@ -55,6 +57,7 @@ export function buildApp({
   logger = false,
   clock = systemClock,
   databaseUrl,
+  dbPoolMax = 10,
 }: AppOptions): FastifyInstance {
   if (storage === 'postgres' && !databaseUrl) {
     throw new Error('STORAGE=postgres needs DATABASE_URL');
@@ -85,8 +88,12 @@ export function buildApp({
   let uow: UnitOfWork = inMemoryUnitOfWork;
   let stores: ReturnType<typeof storages>;
   if (storage === 'postgres' && databaseUrl) {
-    const database = createDatabase({ url: databaseUrl, log });
-    uow = createDbUnitOfWork(database.db, log);
+    const database = createDatabase({
+      url: databaseUrl,
+      log,
+      max: dbPoolMax,
+    });
+    uow = createDbUnitOfWork(database, log);
     stores = storages({ kind: 'postgres', db: database.db });
     app.addHook('onReady', async () => {
       const now = await database.checkConnection();

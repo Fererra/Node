@@ -1,5 +1,4 @@
-import { compareText } from '../../../shared/kernel/compare.js';
-import { hasStarted } from '../../../shared/kernel/time.js';
+import { compareText, hasStarted } from '@cinema/kernel';
 import type {
   ShowtimeRecord,
   ShowtimesRepository,
@@ -33,5 +32,10 @@ export class InMemoryShowtimesRepository implements ShowtimesRepository {
         .filter((s) => wanted.has(s.id))
         .map((s) => structuredClone(s)),
     );
+  }
+
+  getById(id: string): Promise<ShowtimeRecord | null> {
+    const found = this.#showtimes.find((s) => s.id === id);
+    return Promise.resolve(found ? structuredClone(found) : null);
   }
 }

@@ -99,3 +99,24 @@ Option E: request context in AsyncLocalStorage, and transactions through a `Unit
   - Expected conflicts (the idempotency key, a taken seat) are detected without exceptions: `INSERT … ON CONFLICT DO NOTHING` and the number of returned rows. They are never retried by `withRetry`, and no `try` is needed in `application`.
   - To abort, the service throws an application error inside `work` (e.g. `SeatTaken`); `uow.run` rolls back and rethrows it unchanged, and the global error handler maps it (`409`). Throwing is allowed in `application`; catching is not.
   - `uow.run` retries only on `40001` / `40P01` and rethrows every other error unchanged.
+
+## Amendment (2026-12-04): the transaction on its connection, and prepared statements
+
+Spec 05 FR-10 prepares the statements of the premiere path (`docs/perf/README.md`, "The fix"). Drizzle binds a prepared statement to the client of the instance it was prepared on.
+
+- **Prepared on `db`:** the statement always runs through the pool, on whatever connection the pool picks, outside the open transaction.
+- **Prepared on a `tx` from `db.transaction()`:** the statement is bound to a connection that goes back to the pool when the transaction ends. Kept, it would later run in someone else's transaction. Prepared again in every transaction, it would rebuild the SQL on every call, which is the cost it was meant to remove.
+
+So there is no single global prepared statement. Instead:
+
+- **The unit of work** opens its transaction through `withConnection` (`src/shared/db/database.ts`). The transaction runs on the Drizzle instance of its connection, one instance per pooled connection, kept as long as the pool keeps that connection. All transactions on one connection share one Drizzle session.
+- **Repositories** run prepared statements through `prepared()` (`src/shared/db/prepared.ts`). It takes `executor()` as before and keeps one statement per executor's session: one for the pool, and one per connection. Inside a unit of work, a statement therefore runs on the transaction's connection. It is built at most `pool size + 1` times.
+
+`test/pg/prepared.pg.test.ts` proves this:
+
+- a statement prepared on the pool doesn't see the transaction's write;
+- a prepared write in a unit of work that throws is rolled back;
+- a statement is reused by the next transaction on its connection and runs inside that transaction;
+- two parallel transactions on two connections each keep to their own.
+
+A prepared statement's name must be unique to its text, because PostgreSQL keeps named statements per connection.

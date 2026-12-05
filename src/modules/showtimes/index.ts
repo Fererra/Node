@@ -12,6 +12,7 @@ import type { ShowtimesSeed } from './infrastructure/showtimes.seed.js';
 
 export type {
   MovieShowtimeDto,
+  ShowtimeSlot,
   ShowtimeSummary,
   ShowtimesService,
 } from './application/showtimes.types.js';

@@ -1,4 +1,4 @@
-import { compareText } from '../../../shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 import type { Logger } from '../../../shared/logger.js';
 import type {
   BookingRecord,
@@ -6,7 +6,7 @@ import type {
   IdempotencyRecord,
   NewBooking,
   SaveResult,
-} from '../application/ports/bookings.repository.js';
+} from '@cinema/bookings';
 
 /** `booking_seat` primary key `(showtime_id, seat_id)`. */
 function seatSlot(showtimeId: string, seatId: string): string {

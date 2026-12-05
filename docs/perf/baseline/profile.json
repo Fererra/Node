@@ -1,0 +1,4404 @@
+{
+  "requests": 5904,
+  "wallMs": 119282.80623599999,
+  "cpuMs": 32281.334,
+  "cpuShare": 0.2706285592923733,
+  "eventLoopMs": {
+    "p50": 0.18265500000000046,
+    "p99": 1.8456309999999991,
+    "max": 43.280767
+  },
+  "connectionWaitMs": {
+    "count": 19524,
+    "p50": 0.050093000012566335,
+    "p95": 0.22049100000003818,
+    "max": 23.35968100000173
+  },
+  "poolWaiting": {
+    "max": 0,
+    "mean": 0
+  },
+  "memory": [
+    {
+      "seconds": 0.28614505500000087,
+      "rssMb": 118.82421875,
+      "heapUsedMb": 27.91534423828125,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 1.2868344460000007,
+      "rssMb": 119.0859375,
+      "heapUsedMb": 27.453712463378906,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 2.2878775979999992,
+      "rssMb": 119.2109375,
+      "heapUsedMb": 28.768753051757812,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 3.2880033480000055,
+      "rssMb": 119.62109375,
+      "heapUsedMb": 28.14031982421875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 4.289197303000001,
+      "rssMb": 118.125,
+      "heapUsedMb": 23.549400329589844,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 5.289779689000003,
+      "rssMb": 118.26171875,
+      "heapUsedMb": 22.503219604492188,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 6.289069828,
+      "rssMb": 118.4140625,
+      "heapUsedMb": 23.233993530273438,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 7.289848683000004,
+      "rssMb": 118.90625,
+      "heapUsedMb": 25.72399139404297,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 8.290243346000002,
+      "rssMb": 118.9453125,
+      "heapUsedMb": 25.65972137451172,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 9.290149609,
+      "rssMb": 118.890625,
+      "heapUsedMb": 26.539642333984375,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 10.290574889000004,
+      "rssMb": 119.25,
+      "heapUsedMb": 25.77381134033203,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 11.29029986,
+      "rssMb": 119.546875,
+      "heapUsedMb": 25.902389526367188,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 12.292154503000004,
+      "rssMb": 119.80859375,
+      "heapUsedMb": 25.035537719726562,
+      "heapTotalMb": 35.62890625
+    },
+    {
+      "seconds": 13.292227246000003,
+      "rssMb": 119.6875,
+      "heapUsedMb": 25.13104248046875,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 14.292413548000004,
+      "rssMb": 119.96875,
+      "heapUsedMb": 26.37982177734375,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 15.292152699999999,
+      "rssMb": 120.21484375,
+      "heapUsedMb": 27.486404418945312,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 16.292449553000004,
+      "rssMb": 120.546875,
+      "heapUsedMb": 28.407852172851562,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 17.291859646000006,
+      "rssMb": 120.890625,
+      "heapUsedMb": 26.738868713378906,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 18.292130048,
+      "rssMb": 121.015625,
+      "heapUsedMb": 29.33826446533203,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 19.292835655,
+      "rssMb": 118.79296875,
+      "heapUsedMb": 22.531784057617188,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 20.293324321,
+      "rssMb": 119.1171875,
+      "heapUsedMb": 22.63982391357422,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 21.293543244000002,
+      "rssMb": 119.2421875,
+      "heapUsedMb": 21.89458465576172,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 22.293019377000004,
+      "rssMb": 119.3671875,
+      "heapUsedMb": 23.86614990234375,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 23.293145438,
+      "rssMb": 119.55078125,
+      "heapUsedMb": 22.540794372558594,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 24.293116065000003,
+      "rssMb": 119.6484375,
+      "heapUsedMb": 24.9794921875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 25.293259065999997,
+      "rssMb": 120.0234375,
+      "heapUsedMb": 23.647140502929688,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 26.293689360000005,
+      "rssMb": 120.40625,
+      "heapUsedMb": 23.002037048339844,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 27.293272085000005,
+      "rssMb": 120.40625,
+      "heapUsedMb": 23.63866424560547,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 28.293130506,
+      "rssMb": 120.40625,
+      "heapUsedMb": 25.326377868652344,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 29.293844041000003,
+      "rssMb": 120.7734375,
+      "heapUsedMb": 24.96826171875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 30.29396323000001,
+      "rssMb": 120.76953125,
+      "heapUsedMb": 26.53032684326172,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 31.293937619999998,
+      "rssMb": 121.14453125,
+      "heapUsedMb": 25.490234375,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 32.29437560899999,
+      "rssMb": 121.22265625,
+      "heapUsedMb": 25.697998046875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 33.29537333299999,
+      "rssMb": 121.69140625,
+      "heapUsedMb": 25.457008361816406,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 34.295357814999996,
+      "rssMb": 121.6796875,
+      "heapUsedMb": 27.828384399414062,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 35.295012216,
+      "rssMb": 119.9296875,
+      "heapUsedMb": 20.77184295654297,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 36.29578096800001,
+      "rssMb": 119.9296875,
+      "heapUsedMb": 21.497360229492188,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 37.295198122,
+      "rssMb": 120.05078125,
+      "heapUsedMb": 20.43572998046875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 38.295427110000006,
+      "rssMb": 120.19140625,
+      "heapUsedMb": 20.776283264160156,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 39.295755881000005,
+      "rssMb": 120.28125,
+      "heapUsedMb": 22.86833953857422,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 40.294883199999994,
+      "rssMb": 120.28125,
+      "heapUsedMb": 23.361717224121094,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 41.29515380500001,
+      "rssMb": 120.5,
+      "heapUsedMb": 22.637527465820312,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 42.295343601,
+      "rssMb": 120.62109375,
+      "heapUsedMb": 24.20507049560547,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 43.296066597,
+      "rssMb": 120.828125,
+      "heapUsedMb": 25.101036071777344,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 44.29681555100001,
+      "rssMb": 120.921875,
+      "heapUsedMb": 23.663475036621094,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 45.29606792,
+      "rssMb": 120.91796875,
+      "heapUsedMb": 24.194786071777344,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 46.29689576300001,
+      "rssMb": 121.28125,
+      "heapUsedMb": 25.059593200683594,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 47.29711730500001,
+      "rssMb": 121.640625,
+      "heapUsedMb": 25.238204956054688,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 48.297837784,
+      "rssMb": 121.88671875,
+      "heapUsedMb": 25.909896850585938,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 49.297800698,
+      "rssMb": 122.12890625,
+      "heapUsedMb": 27.765289306640625,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 50.298149380000005,
+      "rssMb": 120.484375,
+      "heapUsedMb": 20.24285888671875,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 51.297862380000005,
+      "rssMb": 120.703125,
+      "heapUsedMb": 21.349693298339844,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 52.298926578,
+      "rssMb": 120.6640625,
+      "heapUsedMb": 22.36186981201172,
+      "heapTotalMb": 36.12890625
+    },
+    {
+      "seconds": 53.2992841,
+      "rssMb": 120.96484375,
+      "heapUsedMb": 22.493431091308594,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 54.299302534999995,
+      "rssMb": 121.08203125,
+      "heapUsedMb": 21.530105590820312,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 55.299306696,
+      "rssMb": 121.3203125,
+      "heapUsedMb": 23.34619140625,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 56.298934001,
+      "rssMb": 121.5703125,
+      "heapUsedMb": 21.986709594726562,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 57.299132119,
+      "rssMb": 121.70703125,
+      "heapUsedMb": 22.481040954589844,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 58.299209825,
+      "rssMb": 122.19140625,
+      "heapUsedMb": 24.571182250976562,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 59.298819050000006,
+      "rssMb": 122.3671875,
+      "heapUsedMb": 25.406570434570312,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 60.29903788,
+      "rssMb": 122.43359375,
+      "heapUsedMb": 25.10162353515625,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 61.298885639,
+      "rssMb": 122.43359375,
+      "heapUsedMb": 23.88196563720703,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 62.299144908,
+      "rssMb": 122.85546875,
+      "heapUsedMb": 24.415611267089844,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 63.299926553,
+      "rssMb": 123.19140625,
+      "heapUsedMb": 26.118995666503906,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 64.300934532,
+      "rssMb": 123.19140625,
+      "heapUsedMb": 26.0576171875,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 65.299851302,
+      "rssMb": 123.4140625,
+      "heapUsedMb": 25.942001342773438,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 66.300241381,
+      "rssMb": 123.4140625,
+      "heapUsedMb": 26.869728088378906,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 67.30058582000001,
+      "rssMb": 123.6484375,
+      "heapUsedMb": 27.034683227539062,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 68.30068079700001,
+      "rssMb": 121.2890625,
+      "heapUsedMb": 22.48078155517578,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 69.299942129,
+      "rssMb": 121.5625,
+      "heapUsedMb": 20.76549530029297,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 70.30043746,
+      "rssMb": 121.6875,
+      "heapUsedMb": 20.570419311523438,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 71.30001222,
+      "rssMb": 121.8828125,
+      "heapUsedMb": 20.38758087158203,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 72.301023363,
+      "rssMb": 122.0078125,
+      "heapUsedMb": 22.217971801757812,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 73.301832287,
+      "rssMb": 122.19921875,
+      "heapUsedMb": 21.315628051757812,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 74.301948156,
+      "rssMb": 122.46484375,
+      "heapUsedMb": 22.044036865234375,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 75.302686136,
+      "rssMb": 122.46484375,
+      "heapUsedMb": 22.7685546875,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 76.302364022,
+      "rssMb": 122.65625,
+      "heapUsedMb": 24.40392303466797,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 77.30210669899999,
+      "rssMb": 123.0078125,
+      "heapUsedMb": 23.244972229003906,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 78.302040726,
+      "rssMb": 123.13671875,
+      "heapUsedMb": 24.491836547851562,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 79.302019,
+      "rssMb": 123.37890625,
+      "heapUsedMb": 23.138839721679688,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 80.30226964100001,
+      "rssMb": 123.72265625,
+      "heapUsedMb": 23.556884765625,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 81.302349155,
+      "rssMb": 123.73828125,
+      "heapUsedMb": 23.731346130371094,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 82.30191169599999,
+      "rssMb": 124.11328125,
+      "heapUsedMb": 25.79254150390625,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 83.302119146,
+      "rssMb": 124.36328125,
+      "heapUsedMb": 25.81585693359375,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 84.302027687,
+      "rssMb": 124.3359375,
+      "heapUsedMb": 24.559219360351562,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 85.302037581,
+      "rssMb": 125.046875,
+      "heapUsedMb": 26.763458251953125,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 86.302024362,
+      "rssMb": 125.1640625,
+      "heapUsedMb": 26.08008575439453,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 87.302404351,
+      "rssMb": 122.1640625,
+      "heapUsedMb": 19.539321899414062,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 88.30257897099999,
+      "rssMb": 122.22265625,
+      "heapUsedMb": 20.877830505371094,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 89.30269598000001,
+      "rssMb": 122.4296875,
+      "heapUsedMb": 22.49724578857422,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 90.30368029,
+      "rssMb": 122.4296875,
+      "heapUsedMb": 22.09661102294922,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 91.30327675000001,
+      "rssMb": 122.6796875,
+      "heapUsedMb": 22.1064453125,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 92.303350215,
+      "rssMb": 123.0546875,
+      "heapUsedMb": 22.039108276367188,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 93.303134985,
+      "rssMb": 123.15234375,
+      "heapUsedMb": 23.237274169921875,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 94.304534508,
+      "rssMb": 123.62109375,
+      "heapUsedMb": 21.283477783203125,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 95.304252311,
+      "rssMb": 123.74609375,
+      "heapUsedMb": 21.697708129882812,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 96.303882076,
+      "rssMb": 124.1015625,
+      "heapUsedMb": 22.672813415527344,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 97.30509978199998,
+      "rssMb": 123.9765625,
+      "heapUsedMb": 21.744850158691406,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 98.30609206400001,
+      "rssMb": 124.1015625,
+      "heapUsedMb": 24.635971069335938,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 99.30704525499999,
+      "rssMb": 124.3515625,
+      "heapUsedMb": 22.816146850585938,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 100.307004435,
+      "rssMb": 124.453125,
+      "heapUsedMb": 22.5198974609375,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 101.30726281999999,
+      "rssMb": 124.828125,
+      "heapUsedMb": 23.131149291992188,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 102.30708956800001,
+      "rssMb": 124.82421875,
+      "heapUsedMb": 23.710586547851562,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 103.306911308,
+      "rssMb": 125.08984375,
+      "heapUsedMb": 25.016151428222656,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 104.307554311,
+      "rssMb": 125.33984375,
+      "heapUsedMb": 26.114822387695312,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 105.307555871,
+      "rssMb": 125.33984375,
+      "heapUsedMb": 25.446258544921875,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 106.30750630699998,
+      "rssMb": 125.58984375,
+      "heapUsedMb": 26.218414306640625,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 107.306968774,
+      "rssMb": 125.71484375,
+      "heapUsedMb": 25.143348693847656,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 108.30703921,
+      "rssMb": 126.0703125,
+      "heapUsedMb": 27.089683532714844,
+      "heapTotalMb": 36.37890625
+    },
+    {
+      "seconds": 109.30731282199999,
+      "rssMb": 122.85546875,
+      "heapUsedMb": 22.013046264648438,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 110.30691236900002,
+      "rssMb": 122.671875,
+      "heapUsedMb": 20.40093231201172,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 111.30723224100001,
+      "rssMb": 122.96484375,
+      "heapUsedMb": 22.90277862548828,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 112.30783463099999,
+      "rssMb": 123.21484375,
+      "heapUsedMb": 21.570327758789062,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 113.30711104000001,
+      "rssMb": 123.546875,
+      "heapUsedMb": 21.256088256835938,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 114.30805777999998,
+      "rssMb": 123.5390625,
+      "heapUsedMb": 22.542709350585938,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 115.30847031300002,
+      "rssMb": 123.7890625,
+      "heapUsedMb": 23.22509002685547,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 116.308274322,
+      "rssMb": 123.78515625,
+      "heapUsedMb": 23.93585205078125,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 117.307990728,
+      "rssMb": 124.16015625,
+      "heapUsedMb": 24.10315704345703,
+      "heapTotalMb": 35.87890625
+    },
+    {
+      "seconds": 118.308099962,
+      "rssMb": 124.28515625,
+      "heapUsedMb": 21.718055725097656,
+      "heapTotalMb": 35.87890625
+    }
+  ],
+  "database": {
+    "showtimes": {
+      "queries": 4459,
+      "queryMs": 4230.867566000736,
+      "controlMs": 0,
+      "commitMs": 0,
+      "commits": 0
+    },
+    "movies": {
+      "queries": 5893,
+      "queryMs": 6427.428443999554,
+      "controlMs": 0,
+      "commitMs": 0,
+      "commits": 0
+    },
+    "seats": {
+      "queries": 7394,
+      "queryMs": 5935.327967000354,
+      "controlMs": 0,
+      "commitMs": 0,
+      "commits": 0
+    },
+    "bookings": {
+      "queries": 4160,
+      "queryMs": 3419.3157910003356,
+      "controlMs": 308.9360360000792,
+      "commitMs": 1935.162063000149,
+      "commits": 556
+    },
+    "users": {
+      "queries": 865,
+      "queryMs": 827.3989250000013,
+      "controlMs": 0,
+      "commitMs": 0,
+      "commits": 0
+    }
+  },
+  "cpu": {
+    "functions": [
+      {
+        "module": "(idle)",
+        "name": "(idle)",
+        "at": "",
+        "ms": 102633.23200000045
+      },
+      {
+        "module": "(native)",
+        "name": "writev",
+        "at": "",
+        "ms": 1526.1360000000009
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "is",
+        "at": "node_modules/drizzle-orm/entity.js:3",
+        "ms": 1130.4070000000013
+      },
+      {
+        "module": "(program)",
+        "name": "(program)",
+        "at": "",
+        "ms": 850.2279999999996
+      },
+      {
+        "module": "(native)",
+        "name": "writeFileUtf8",
+        "at": "",
+        "ms": 843.6160000000001
+      },
+      {
+        "module": "(garbage collector)",
+        "name": "(garbage collector)",
+        "at": "",
+        "ms": 791.1339999999999
+      },
+      {
+        "module": "(native)",
+        "name": "writeUtf8String",
+        "at": "",
+        "ms": 623.6819999999997
+      },
+      {
+        "module": "(native)",
+        "name": "writeString",
+        "at": "",
+        "ms": 505.7979999999998
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/sql/sql.js:83",
+        "ms": 384.4149999999999
+      },
+      {
+        "module": "npm: pg",
+        "name": "addFields",
+        "at": "node_modules/pg/lib/result.js:82",
+        "ms": 333.7689999999997
+      },
+      {
+        "module": "(native)",
+        "name": "utf8Slice",
+        "at": "",
+        "ms": 297.04799999999983
+      },
+      {
+        "module": "npm: pg",
+        "name": "cloneQueryConfig",
+        "at": "node_modules/pg/lib/utils.js:171",
+        "ms": 293.221
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildQueryFromSourceParams",
+        "at": "node_modules/drizzle-orm/sql/sql.js:70",
+        "ms": 244.56099999999992
+      },
+      {
+        "module": "(native)",
+        "name": "writeBuffer",
+        "at": "",
+        "ms": 244.39900000000003
+      },
+      {
+        "module": "perf preload",
+        "name": "record",
+        "at": "perf/preload.mjs:29",
+        "ms": 241.15100000000004
+      },
+      {
+        "module": "(native)",
+        "name": "runMicrotasks",
+        "at": "",
+        "ms": 193.678
+      },
+      {
+        "module": "(native)",
+        "name": "byteLengthUtf8",
+        "at": "",
+        "ms": 189.59599999999992
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildSelection",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:142",
+        "ms": 172.56800000000004
+      },
+      {
+        "module": "node internals",
+        "name": "toString",
+        "at": "node:buffer:981",
+        "ms": 163.51
+      },
+      {
+        "module": "node internals",
+        "name": "emit",
+        "at": "node:events:489",
+        "ms": 150.13599999999994
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/utils.js:10",
+        "ms": 136.73700000000002
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgSelectQueryBuilderBase",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:86",
+        "ms": 122.40799999999997
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/application/bookings.service.js:71",
+        "ms": 119.94299999999998
+      },
+      {
+        "module": "(anonymous)",
+        "name": "(anonymous)",
+        "at": "",
+        "ms": 116.81899999999999
+      },
+      {
+        "module": "perf preload",
+        "name": "query",
+        "at": "perf/preload.mjs:93",
+        "ms": 107.21599999999998
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildSelectQuery",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:240",
+        "ms": 105.84300000000002
+      },
+      {
+        "module": "npm: fast-json-stringify",
+        "name": "asDateTime",
+        "at": "node_modules/fast-json-stringify/lib/serializer.js:97",
+        "ms": 101.99500000000002
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "orderSelectedFields",
+        "at": "node_modules/drizzle-orm/utils.js:54",
+        "ms": 101.561
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "escapeName",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:73",
+        "ms": 97.14900000000002
+      },
+      {
+        "module": "npm: fast-json-stringify",
+        "name": "asString",
+        "at": "node_modules/fast-json-stringify/lib/serializer.js:6",
+        "ms": 90.12700000000005
+      },
+      {
+        "module": "node internals",
+        "name": "readableAddChunkPushByteMode",
+        "at": "node:internal/streams/readable:507",
+        "ms": 85.24199999999998
+      },
+      {
+        "module": "node internals",
+        "name": "onStreamRead",
+        "at": "node:internal/stream_base_commons:171",
+        "ms": 81.02100000000002
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-protocol/dist/index.js:12",
+        "ms": 80.622
+      },
+      {
+        "module": "npm: pg",
+        "name": "query",
+        "at": "node_modules/pg/lib/client.js:668",
+        "ms": 78.82199999999997
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mergeQueries",
+        "at": "node_modules/drizzle-orm/sql/sql.js:14",
+        "ms": 78.204
+      },
+      {
+        "module": "(native)",
+        "name": "FSReqCallback",
+        "at": "",
+        "ms": 75.98100000000001
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:144",
+        "ms": 74.25099999999999
+      },
+      {
+        "module": "npm: pino",
+        "name": "asString",
+        "at": "node_modules/pino/lib/tools.js:35",
+        "ms": 67.847
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapResultRow",
+        "at": "node_modules/drizzle-orm/utils.js:7",
+        "ms": 66.37899999999999
+      },
+      {
+        "module": "node internals",
+        "name": "writeGeneric",
+        "at": "node:internal/stream_base_commons:93",
+        "ms": 66.167
+      },
+      {
+        "module": "node internals",
+        "name": "EventEmitter",
+        "at": "node:events:209",
+        "ms": 66.083
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "callHandler",
+        "at": "node_modules/find-my-way/index.js:603",
+        "ms": 62.90299999999999
+      },
+      {
+        "module": "showtimes",
+        "name": "hallNumbers",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:12",
+        "ms": 59.71099999999999
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/readable:411",
+        "ms": 58.28
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "startActiveSpan",
+        "at": "node_modules/drizzle-orm/tracing.js:6",
+        "ms": 58.034
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/application/bookings.service.js:69",
+        "ms": 55.08300000000001
+      },
+      {
+        "module": "node internals",
+        "name": "processTicksAndRejections",
+        "at": "node:internal/process/task_queues:72",
+        "ms": 54.95200000000001
+      },
+      {
+        "module": "node internals",
+        "name": "parserOnHeadersComplete",
+        "at": "node:internal/http/common:77",
+        "ms": 49.929999999999986
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parse",
+        "at": "node_modules/pg-protocol/dist/parser.js:26",
+        "ms": 48.259
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:events:332",
+        "ms": 45.44199999999998
+      },
+      {
+        "module": "node internals",
+        "name": "FastBuffer",
+        "at": "node:internal/buffer:962",
+        "ms": 44.10999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "addListener",
+        "at": "node:events:615",
+        "ms": 43.98200000000002
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:101",
+        "ms": 43.351
+      },
+      {
+        "module": "npm: pg",
+        "name": "addCommandComplete",
+        "at": "node_modules/pg/lib/result.js:28",
+        "ms": 42.935
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "newEntry",
+        "at": "node_modules/postgres-array/index.js:39",
+        "ms": 42.75599999999999
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_acquireClient",
+        "at": "node_modules/pg-pool/index.js:335",
+        "ms": 42.07500000000001
+      },
+      {
+        "module": "showtimes",
+        "name": "getByIds",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:30",
+        "ms": 42.04700000000002
+      },
+      {
+        "module": "node internals",
+        "name": "Readable",
+        "at": "node:internal/streams/readable:344",
+        "ms": 41.969
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "handlePacket",
+        "at": "node_modules/pg-protocol/dist/parser.js:91",
+        "ms": 41.397
+      },
+      {
+        "module": "npm: pino",
+        "name": "LOG",
+        "at": "node_modules/pino/lib/tools.js:47",
+        "ms": 40.809
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapFromDriverValue",
+        "at": "node_modules/drizzle-orm/pg-core/columns/timestamp.js:30",
+        "ms": 40.434999999999995
+      },
+      {
+        "module": "npm: pg",
+        "name": "_pulseQueryQueue",
+        "at": "node_modules/pg/lib/client.js:616",
+        "ms": 40.23799999999999
+      },
+      {
+        "module": "node internals",
+        "name": "end",
+        "at": "node:internal/http/outgoing:1286",
+        "ms": 40.07600000000001
+      },
+      {
+        "module": "npm: pg",
+        "name": "Query",
+        "at": "node_modules/pg/lib/query.js:9",
+        "ms": 40.023
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getSQL",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:727",
+        "ms": 39.755
+      },
+      {
+        "module": "node internals",
+        "name": "AsyncContextFrame",
+        "at": "node:internal/async_context_frame:43",
+        "ms": 39.620999999999995
+      },
+      {
+        "module": "npm: fastify",
+        "name": "Reply.send",
+        "at": "node_modules/fastify/lib/reply.js:156",
+        "ms": 38.80200000000001
+      },
+      {
+        "module": "npm: pino",
+        "name": "write",
+        "at": "node_modules/pino/lib/proto.js:206",
+        "ms": 38.04400000000001
+      },
+      {
+        "module": "npm: fastify",
+        "name": "createChildLogger",
+        "at": "node_modules/fastify/lib/logger-factory.js:29",
+        "ms": 36.96999999999999
+      },
+      {
+        "module": "npm: fastify",
+        "name": "writePayload",
+        "at": "node_modules/fastify/lib/reply.js:718",
+        "ms": 36.495999999999995
+      },
+      {
+        "module": "app",
+        "name": "contextOf",
+        "at": "dist/app/request-context.js:15",
+        "ms": 36.121
+      },
+      {
+        "module": "node internals",
+        "name": "insert",
+        "at": "node:internal/timers:426",
+        "ms": 35.797000000000004
+      },
+      {
+        "module": "npm: pino",
+        "name": "_asJson",
+        "at": "node_modules/pino/lib/tools.js:144",
+        "ms": 35.619
+      },
+      {
+        "module": "npm: pg",
+        "name": "handleRowDescription",
+        "at": "node_modules/pg/lib/query.js:76",
+        "ms": 35.58800000000001
+      },
+      {
+        "module": "node internals",
+        "name": "_addHeaderLine",
+        "at": "node:internal/http/incoming:503",
+        "ms": 35.088
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "prepareTyping",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:411",
+        "ms": 34.538
+      },
+      {
+        "module": "node internals",
+        "name": "writevGeneric",
+        "at": "node:internal/stream_base_commons:72",
+        "ms": 34.29799999999999
+      },
+      {
+        "module": "node internals",
+        "name": "removeListener",
+        "at": "node:events:680",
+        "ms": 33.53099999999999
+      },
+      {
+        "module": "node internals",
+        "name": "nextTick",
+        "at": "node:internal/process/task_queues:126",
+        "ms": 33.43899999999999
+      },
+      {
+        "module": "npm: fastify",
+        "name": "(anonymous)",
+        "at": "node_modules/fastify/lib/wrap-thenable.js:14",
+        "ms": 32.3
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous0",
+        "at": "",
+        "ms": 32.129
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "sql",
+        "at": "node_modules/drizzle-orm/sql/sql.js:283",
+        "ms": 32.099000000000004
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous1",
+        "at": "",
+        "ms": 31.993
+      },
+      {
+        "module": "npm: pino",
+        "name": "epochTime",
+        "at": "node_modules/pino/lib/time.js:5",
+        "ms": 31.991999999999997
+      },
+      {
+        "module": "npm: fastify",
+        "name": "onSendEnd",
+        "at": "node_modules/fastify/lib/reply.js:599",
+        "ms": 31.786
+      },
+      {
+        "module": "node internals",
+        "name": "_addListener",
+        "at": "node:events:545",
+        "ms": 31.41399999999999
+      },
+      {
+        "module": "node internals",
+        "name": "write",
+        "at": "node:fs:1094",
+        "ms": 31.298
+      },
+      {
+        "module": "npm: pino",
+        "name": "asJson",
+        "at": "node_modules/pino/lib/tools.js:123",
+        "ms": 30.5
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/utils.js:55",
+        "ms": 30.434
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapToDriverValue",
+        "at": "node_modules/drizzle-orm/pg-core/columns/timestamp.js:34",
+        "ms": 29.974000000000004
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:796",
+        "ms": 29.443
+      },
+      {
+        "module": "npm: sonic-boom",
+        "name": "actualWrite",
+        "at": "node_modules/sonic-boom/index.js:636",
+        "ms": 28.854999999999997
+      },
+      {
+        "module": "perf preload",
+        "name": "done",
+        "at": "perf/preload.mjs:64",
+        "ms": 28.799999999999997
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/sql/sql.js:61",
+        "ms": 28.259999999999998
+      },
+      {
+        "module": "npm: fastify",
+        "name": "routeHandler",
+        "at": "node_modules/fastify/lib/route.js:461",
+        "ms": 27.871
+      },
+      {
+        "module": "npm: pg",
+        "name": "_parseRowAsArray",
+        "at": "node_modules/pg/lib/result.js:50",
+        "ms": 27.695
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-pool/index.js:449",
+        "ms": 27.363999999999997
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "queryWithCache",
+        "at": "node_modules/drizzle-orm/pg-core/session.js:36",
+        "ms": 27.205
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "connect",
+        "at": "node_modules/pg-pool/index.js:190",
+        "ms": 27.187
+      },
+      {
+        "module": "node internals",
+        "name": "resOnFinish",
+        "at": "node:internal/http/server:1216",
+        "ms": 27.11
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "prepareQuery",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:165",
+        "ms": 27.041000000000004
+      },
+      {
+        "module": "node internals",
+        "name": "writeHead",
+        "at": "node:internal/http/server:419",
+        "ms": 26.595000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "assignSocket",
+        "at": "node:internal/http/server:307",
+        "ms": 26.529
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "inArray",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:73",
+        "ms": 25.91
+      },
+      {
+        "module": "npm: sonic-boom",
+        "name": "SonicBoom.release",
+        "at": "node_modules/sonic-boom/index.js:175",
+        "ms": 25.894999999999996
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "find",
+        "at": "node_modules/find-my-way/index.js:610",
+        "ms": 25.580999999999996
+      },
+      {
+        "module": "node internals",
+        "name": "endReadableNT",
+        "at": "node:internal/streams/readable:2135",
+        "ms": 25.484
+      },
+      {
+        "module": "(native)",
+        "name": "getLibuvNow",
+        "at": "",
+        "ms": 25.039
+      },
+      {
+        "module": "bookings",
+        "name": "listShowtimeSeats",
+        "at": "dist/modules/bookings/application/bookings.service.js:63",
+        "ms": 24.840999999999998
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgSelectBase",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:760",
+        "ms": 24.71
+      },
+      {
+        "module": "(native)",
+        "name": "now",
+        "at": "",
+        "ms": 24.679000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "addChunk",
+        "at": "node:internal/streams/readable:594",
+        "ms": 24.445
+      },
+      {
+        "module": "npm: pino",
+        "name": "stringify",
+        "at": "node_modules/pino/lib/tools.js:375",
+        "ms": 24.153
+      },
+      {
+        "module": "npm: pg",
+        "name": "_handleReadyForQuery",
+        "at": "node_modules/pg/lib/client.js:373",
+        "ms": 23.68
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "then",
+        "at": "node_modules/drizzle-orm/query-promise.js:20",
+        "ms": 23.562
+      },
+      {
+        "module": "node internals",
+        "name": "parserOnIncoming",
+        "at": "node:internal/http/server:1340",
+        "ms": 23.511000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "serializeUUID",
+        "at": "node:internal/crypto/random:433",
+        "ms": 23.118
+      },
+      {
+        "module": "node internals",
+        "name": "_storeHeader",
+        "at": "node:internal/http/outgoing:501",
+        "ms": 22.868000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "onResponseFinish",
+        "at": "node:internal/http/server:1332",
+        "ms": 22.829999999999995
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "join",
+        "at": "node_modules/drizzle-orm/sql/sql.js:306",
+        "ms": 22.670000000000005
+      },
+      {
+        "module": "npm: pg",
+        "name": "handleDataRow",
+        "at": "node_modules/pg/lib/query.js:82",
+        "ms": 22.592
+      },
+      {
+        "module": "npm: pg",
+        "name": "handleCommandComplete",
+        "at": "node_modules/pg/lib/query.js:102",
+        "ms": 22.541999999999998
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "mergeBuffer",
+        "at": "node_modules/pg-protocol/dist/parser.js:57",
+        "ms": 22.1
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-pool/index.js:467",
+        "ms": 22.070999999999998
+      },
+      {
+        "module": "node internals",
+        "name": "Socket._writeGeneric",
+        "at": "node:net:1293",
+        "ms": 21.942
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:127",
+        "ms": 21.604
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getTypeParser",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:64",
+        "ms": 21.447000000000003
+      },
+      {
+        "module": "npm: fastify",
+        "name": "asReqValue",
+        "at": "node_modules/fastify/lib/logger-pino.js:47",
+        "ms": 21.061999999999998
+      },
+      {
+        "module": "npm: pg",
+        "name": "_handleRowDescription",
+        "at": "node_modules/pg/lib/client.js:444",
+        "ms": 20.766000000000005
+      },
+      {
+        "module": "node internals",
+        "name": "run",
+        "at": "node:internal/async_local_storage/async_context_frame:59",
+        "ms": 20.393
+      },
+      {
+        "module": "npm: pino",
+        "name": "defaultMixinMergeStrategy",
+        "at": "node_modules/pino/lib/proto.js:202",
+        "ms": 20.263
+      },
+      {
+        "module": "app",
+        "name": "mixin",
+        "at": "dist/app/logger.js:15",
+        "ms": 20.19
+      },
+      {
+        "module": "showtimes",
+        "name": "listForMovie",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:17",
+        "ms": 19.963999999999995
+      },
+      {
+        "module": "npm: fastify",
+        "name": "wrapOnSendEnd",
+        "at": "node_modules/fastify/lib/reply.js:579",
+        "ms": 19.758
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "promisify",
+        "at": "node_modules/pg-pool/index.js:30",
+        "ms": 19.685
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parseDataRowMessage",
+        "at": "node_modules/pg-protocol/dist/parser.js:228",
+        "ms": 19.508
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "SQL",
+        "at": "node_modules/drizzle-orm/sql/sql.js:39",
+        "ms": 19.278
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "cb",
+        "at": "node_modules/pg-pool/index.js:36",
+        "ms": 19.226
+      },
+      {
+        "module": "node internals",
+        "name": "setStreamTimeout",
+        "at": "node:internal/stream_base_commons:245",
+        "ms": 18.807999999999996
+      },
+      {
+        "module": "npm: pg-types",
+        "name": "parseInteger",
+        "at": "node_modules/pg-types/lib/textParsers.js:109",
+        "ms": 18.640000000000004
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getTableLikeName",
+        "at": "node_modules/drizzle-orm/utils.js:114",
+        "ms": 18.545000000000005
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parse",
+        "at": "node_modules/pg-protocol/dist/serializer.js:39",
+        "ms": 18.318
+      },
+      {
+        "module": "perf preload",
+        "name": "flush",
+        "at": "perf/preload.mjs:32",
+        "ms": 18.317999999999998
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preSerializationHookEnd",
+        "at": "node_modules/fastify/lib/reply.js:538",
+        "ms": 17.849
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "StringChunk",
+        "at": "node_modules/drizzle-orm/sql/sql.js:31",
+        "ms": 17.740000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/readable:700",
+        "ms": 17.718999999999998
+      },
+      {
+        "module": "npm: fastify",
+        "name": "safeWriteHead",
+        "at": "node_modules/fastify/lib/reply.js:587",
+        "ms": 17.547
+      },
+      {
+        "module": "npm: pg",
+        "name": "_handleCommandComplete",
+        "at": "node_modules/pg/lib/client.js:488",
+        "ms": 17.451
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "NodePgPreparedQuery",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:12",
+        "ms": 17.264
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "findStaticMatchingChild",
+        "at": "node_modules/find-my-way/lib/node.js:95",
+        "ms": 16.846000000000004
+      },
+      {
+        "module": "seats",
+        "name": "getHallsByIds",
+        "at": "dist/modules/seats/infrastructure/drizzle-seats.repository.js:9",
+        "ms": 16.779
+      },
+      {
+        "module": "perf preload",
+        "name": "connectionOf",
+        "at": "perf/preload.mjs:46",
+        "ms": 16.505
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildInsertQuery",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:356",
+        "ms": 16.422
+      },
+      {
+        "module": "node internals",
+        "name": "listOnTimeout",
+        "at": "node:internal/timers:623",
+        "ms": 16.376000000000005
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preHandlerCallback",
+        "at": "node_modules/fastify/lib/handle-request.js:149",
+        "ms": 16.063
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_release",
+        "at": "node_modules/pg-pool/index.js:384",
+        "ms": 15.878
+      },
+      {
+        "module": "npm: fastify",
+        "name": "handleRequest",
+        "at": "node_modules/fastify/lib/handle-request.js:24",
+        "ms": 15.858
+      },
+      {
+        "module": "perf preload",
+        "name": "args.<computed>",
+        "at": "perf/preload.mjs:118",
+        "ms": 15.609999999999998
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "select",
+        "at": "node_modules/drizzle-orm/pg-core/db.js:162",
+        "ms": 15.486
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "addCString",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:37",
+        "ms": 15.436000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "processTimers",
+        "at": "node:internal/timers:603",
+        "ms": 15.334999999999999
+      },
+      {
+        "module": "perf preload",
+        "name": "done",
+        "at": "perf/preload.mjs:111",
+        "ms": 15.133999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "remove",
+        "at": "node:internal/linkedlist:16",
+        "ms": 14.934999999999999
+      },
+      {
+        "module": "npm: fastify",
+        "name": "onResFinished",
+        "at": "node_modules/fastify/lib/reply.js:977",
+        "ms": 14.619999999999997
+      },
+      {
+        "module": "node internals",
+        "name": "write_",
+        "at": "node:internal/http/outgoing:1072",
+        "ms": 14.120000000000001
+      },
+      {
+        "module": "npm: fastify",
+        "name": "next",
+        "at": "node_modules/fastify/lib/hooks.js:234",
+        "ms": 14.051
+      },
+      {
+        "module": "node internals",
+        "name": "maybeReadMore",
+        "at": "node:internal/streams/readable:926",
+        "ms": 14.041999999999998
+      },
+      {
+        "module": "perf preload",
+        "name": "connect",
+        "at": "perf/preload.mjs:61",
+        "ms": 13.965
+      },
+      {
+        "module": "bookings",
+        "name": "takenSeatIds",
+        "at": "dist/modules/bookings/infrastructure/drizzle-bookings.repository.js:95",
+        "ms": 13.928999999999998
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parseRowDescriptionMessage",
+        "at": "node_modules/pg-protocol/dist/parser.js:201",
+        "ms": 13.917
+      },
+      {
+        "module": "node internals",
+        "name": "byteLengthUtf8",
+        "at": "node:buffer:911",
+        "ms": 13.901
+      },
+      {
+        "module": "npm: sonic-boom",
+        "name": "write",
+        "at": "node_modules/sonic-boom/index.js:306",
+        "ms": 13.889000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "allocate",
+        "at": "node:buffer:519",
+        "ms": 13.879000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "IncomingMessage",
+        "at": "node:internal/http/incoming:58",
+        "ms": 13.827000000000002
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "nextCharacter",
+        "at": "node_modules/postgres-array/index.js:21",
+        "ms": 13.725999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "getBufferedUUID",
+        "at": "node:internal/crypto/random:458",
+        "ms": 13.721
+      },
+      {
+        "module": "node internals",
+        "name": "_write",
+        "at": "node:internal/streams/writable:452",
+        "ms": 13.664000000000001
+      },
+      {
+        "module": "npm: pg",
+        "name": "submit",
+        "at": "node_modules/pg/lib/query.js:152",
+        "ms": 13.428
+      },
+      {
+        "module": "node internals",
+        "name": "Hash",
+        "at": "node:internal/crypto/hash:105",
+        "ms": 13.382000000000001
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_pulseQueue",
+        "at": "node_modules/pg-pool/index.js:127",
+        "ms": 13.243000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "Socket.read",
+        "at": "node:net:1131",
+        "ms": 13.159
+      },
+      {
+        "module": "movies",
+        "name": "getByIds",
+        "at": "dist/modules/movies/application/movies.service.js:5",
+        "ms": 13.108999999999998
+      },
+      {
+        "module": "showtimes",
+        "name": "(anonymous)",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:40",
+        "ms": 12.988
+      },
+      {
+        "module": "showtimes",
+        "name": "getByIds",
+        "at": "dist/modules/showtimes/infrastructure/drizzle-showtimes.repository.js:23",
+        "ms": 12.83
+      },
+      {
+        "module": "npm: pg",
+        "name": "(anonymous)",
+        "at": "node_modules/pg/lib/connection.js:138",
+        "ms": 12.61
+      },
+      {
+        "module": "node internals",
+        "name": "checkIsHttpToken",
+        "at": "node:internal/http/common:243",
+        "ms": 12.559
+      },
+      {
+        "module": "seats",
+        "name": "getHallsByIds",
+        "at": "dist/modules/seats/application/seats.service.js:4",
+        "ms": 12.552
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgSelectQueryBuilderBase",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:77",
+        "ms": 12.44
+      },
+      {
+        "module": "node internals",
+        "name": "ReadableState",
+        "at": "node:internal/streams/readable:280",
+        "ms": 12.232
+      },
+      {
+        "module": "node internals",
+        "name": "get enabled",
+        "at": "node:internal/async_context_frame:31",
+        "ms": 11.925
+      },
+      {
+        "module": "(native)",
+        "name": "ref",
+        "at": "",
+        "ms": 11.562000000000001
+      },
+      {
+        "module": "npm: fastify",
+        "name": "validateLogger",
+        "at": "node_modules/fastify/lib/logger-factory.js:67",
+        "ms": 11.453
+      },
+      {
+        "module": "npm: fastify",
+        "name": "getGenReqId",
+        "at": "node_modules/fastify/lib/req-id-gen-factory.js:26",
+        "ms": 11.275
+      },
+      {
+        "module": "node internals",
+        "name": "once",
+        "at": "node:events:651",
+        "ms": 11.041
+      },
+      {
+        "module": "npm: fastify",
+        "name": "serialize",
+        "at": "node_modules/fastify/lib/reply.js:1085",
+        "ms": 10.905
+      },
+      {
+        "module": "(native)",
+        "name": "memoryUsage",
+        "at": "",
+        "ms": 10.809999999999999
+      },
+      {
+        "module": "npm: pg-types",
+        "name": "getTypeParser",
+        "at": "node_modules/pg-types/index.js:25",
+        "ms": 10.796
+      },
+      {
+        "module": "npm: fastify",
+        "name": "hookRunner",
+        "at": "node_modules/fastify/lib/hooks.js:231",
+        "ms": 10.719
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parseField",
+        "at": "node_modules/pg-protocol/dist/parser.js:209",
+        "ms": 10.67
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preHandlerCallbackInner",
+        "at": "node_modules/fastify/lib/handle-request.js:171",
+        "ms": 10.629000000000001
+      },
+      {
+        "module": "npm: fastify",
+        "name": "getSchemaSerializer",
+        "at": "node_modules/fastify/lib/schemas.js:148",
+        "ms": 10.619000000000002
+      },
+      {
+        "module": "npm: pg",
+        "name": "_handleParseComplete",
+        "at": "node_modules/pg/lib/client.js:499",
+        "ms": 10.605
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "addInt32PrefixedString",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:63",
+        "ms": 10.473999999999998
+      },
+      {
+        "module": "node internals",
+        "name": "Socket._getpeername",
+        "at": "node:net:1221",
+        "ms": 10.466999999999999
+      },
+      {
+        "module": "npm: fastify",
+        "name": "incomingRequest",
+        "at": "node_modules/fastify/lib/log-controller.js:47",
+        "ms": 10.446
+      },
+      {
+        "module": "npm: pg",
+        "name": "_send",
+        "at": "node_modules/pg/lib/connection.js:171",
+        "ms": 10.416
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:547",
+        "ms": 10.394
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous0",
+        "at": "",
+        "ms": 10.369
+      },
+      {
+        "module": "node internals",
+        "name": "wrapper",
+        "at": "node:fs:1095",
+        "ms": 10.298000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "OutgoingMessage._isLenientHeaderValidation",
+        "at": "node:internal/http/outgoing:203",
+        "ms": 10.256
+      },
+      {
+        "module": "(native)",
+        "name": "RegExp: ^([A-Za-z]+)(?: (\\d+))?(?: (\\d+))?",
+        "at": "",
+        "ms": 10.248999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "wrappedFn",
+        "at": "node:internal/errors:542",
+        "ms": 10.243
+      },
+      {
+        "module": "node internals",
+        "name": "utf8Write",
+        "at": "node:internal/buffer:990",
+        "ms": 10.24
+      },
+      {
+        "module": "node internals",
+        "name": "_destroy",
+        "at": "node:internal/http/incoming:273",
+        "ms": 10.203999999999999
+      },
+      {
+        "module": "npm: pg",
+        "name": "handleReadyForQuery",
+        "at": "node_modules/pg/lib/query.js:136",
+        "ms": 10.144
+      },
+      {
+        "module": "node internals",
+        "name": "getStore",
+        "at": "node:internal/async_local_storage/async_context_frame:76",
+        "ms": 10.116
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "values",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:29",
+        "ms": 10.096000000000002
+      },
+      {
+        "module": "users",
+        "name": "getById",
+        "at": "dist/modules/users/infrastructure/drizzle-users.repository.js:9",
+        "ms": 10.095999999999998
+      },
+      {
+        "module": "app",
+        "name": "requestIdFor",
+        "at": "dist/app/request-context.js:7",
+        "ms": 10.056000000000001
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "execute",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:795",
+        "ms": 9.924000000000001
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "from",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:47",
+        "ms": 9.901
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "_prepare",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:763",
+        "ms": 9.710999999999999
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous1",
+        "at": "",
+        "ms": 9.664000000000001
+      },
+      {
+        "module": "npm: pg",
+        "name": "normalizeQueryConfig",
+        "at": "node_modules/pg/lib/utils.js:154",
+        "ms": 9.482
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:123",
+        "ms": 9.469
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-pool/index.js:203",
+        "ms": 9.462
+      },
+      {
+        "module": "bookings",
+        "name": "listMine",
+        "at": "dist/modules/bookings/application/bookings.service.js:138",
+        "ms": 9.423
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/writable:351",
+        "ms": 9.347
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "exports.parse",
+        "at": "node_modules/postgres-array/index.js:3",
+        "ms": 9.312999999999999
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/application/bookings.service.js:87",
+        "ms": 9.293
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:128",
+        "ms": 9.272
+      },
+      {
+        "module": "node internals",
+        "name": "getEncodingOps",
+        "at": "node:buffer:861",
+        "ms": 9.269
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "ensure",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:12",
+        "ms": 9.228
+      },
+      {
+        "module": "node internals",
+        "name": "setTimeout",
+        "at": "node:timers:123",
+        "ms": 9.209999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "_writeRaw",
+        "at": "node:internal/http/outgoing:471",
+        "ms": 9.208
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "lookup",
+        "at": "node_modules/find-my-way/index.js:575",
+        "ms": 9.191999999999998
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/http/bookings.routes.js:103",
+        "ms": 9.173
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getSQL",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:156",
+        "ms": 9.112
+      },
+      {
+        "module": "npm: fastify",
+        "name": "next",
+        "at": "node_modules/fastify/lib/hooks.js:281",
+        "ms": 9.102
+      },
+      {
+        "module": "node internals",
+        "name": "pushAsyncContext",
+        "at": "node:internal/async_hooks:549",
+        "ms": 9.011
+      },
+      {
+        "module": "npm: pino",
+        "name": "child",
+        "at": "node_modules/pino/lib/proto.js:85",
+        "ms": 8.83
+      },
+      {
+        "module": "node internals",
+        "name": "popAsyncContext",
+        "at": "node:internal/async_hooks:563",
+        "ms": 8.629
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:769",
+        "ms": 8.389
+      },
+      {
+        "module": "node internals",
+        "name": "writeOrBuffer",
+        "at": "node:internal/streams/writable:550",
+        "ms": 8.386000000000001
+      },
+      {
+        "module": "npm: fastify",
+        "name": "validate",
+        "at": "node_modules/fastify/lib/validation.js:387",
+        "ms": 8.304
+      },
+      {
+        "module": "npm: pg-types",
+        "name": "noParse",
+        "at": "node_modules/pg-types/index.js:17",
+        "ms": 8.242999999999999
+      },
+      {
+        "module": "(native)",
+        "name": "RegExp: ^[\\^_`a-zA-Z\\-0-9!#$%&'*+.|~]+$",
+        "at": "",
+        "ms": 8.238
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "flush",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:100",
+        "ms": 8.235
+      },
+      {
+        "module": "node internals",
+        "name": "Socket.ref",
+        "at": "node:net:1998",
+        "ms": 8.216000000000001
+      },
+      {
+        "module": "app",
+        "name": "(anonymous)",
+        "at": "dist/app/request-context.js:36",
+        "ms": 8.211
+      },
+      {
+        "module": "npm: fastify",
+        "name": "requestCompleted",
+        "at": "node_modules/fastify/lib/log-controller.js:62",
+        "ms": 8.189
+      },
+      {
+        "module": "perf preload",
+        "name": "(anonymous)",
+        "at": "perf/preload.mjs:73",
+        "ms": 8.177999999999999
+      },
+      {
+        "module": "npm: fastify",
+        "name": "runPreParsing",
+        "at": "node_modules/fastify/lib/route.js:652",
+        "ms": 8.16
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "transaction",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:180",
+        "ms": 8.132000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "onwrite",
+        "at": "node:internal/streams/writable:654",
+        "ms": 8.103
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "addInt16",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:31",
+        "ms": 8.101999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "reuseOrCreateUnrefTimeout",
+        "at": "node:internal/timers:465",
+        "ms": 8.094999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "clearTimeout",
+        "at": "node:timers:144",
+        "ms": 8.052
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/readable:1260",
+        "ms": 8.027
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildJoins",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:191",
+        "ms": 8.013
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "eq",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:20",
+        "ms": 7.879
+      },
+      {
+        "module": "node internals",
+        "name": "readInt32BE",
+        "at": "node:internal/buffer:485",
+        "ms": 7.839
+      },
+      {
+        "module": "node internals",
+        "name": "socketListenerWrap",
+        "at": "node:internal/http/server:1514",
+        "ms": 7.634
+      },
+      {
+        "module": "node internals",
+        "name": "onFinish",
+        "at": "node:internal/http/outgoing:1271",
+        "ms": 7.362
+      },
+      {
+        "module": "node internals",
+        "name": "append",
+        "at": "node:internal/linkedlist:30",
+        "ms": 7.1819999999999995
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "join",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:91",
+        "ms": 7.142
+      },
+      {
+        "module": "node internals",
+        "name": "isEmpty",
+        "at": "node:internal/fixed_queue:68",
+        "ms": 7.125
+      },
+      {
+        "module": "app",
+        "name": "(anonymous)",
+        "at": "dist/app/request-context.js:58",
+        "ms": 7.0809999999999995
+      },
+      {
+        "module": "movies",
+        "name": "getByIds",
+        "at": "dist/modules/movies/infrastructure/drizzle-movies.repository.js:33",
+        "ms": 7.073
+      },
+      {
+        "module": "node internals",
+        "name": "_send",
+        "at": "node:internal/http/outgoing:445",
+        "ms": 7.0280000000000005
+      },
+      {
+        "module": "node internals",
+        "name": "clearIncoming",
+        "at": "node:internal/http/server:1203",
+        "ms": 6.981
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getTableName",
+        "at": "node_modules/drizzle-orm/table.js:60",
+        "ms": 6.979
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "createJoin",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:110",
+        "ms": 6.859
+      },
+      {
+        "module": "movies",
+        "name": "listWithGenres",
+        "at": "dist/modules/movies/infrastructure/drizzle-movies.repository.js:18",
+        "ms": 6.7780000000000005
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "bind",
+        "at": "node_modules/pg-protocol/dist/serializer.js:87",
+        "ms": 6.724
+      },
+      {
+        "module": "node internals",
+        "name": "doWrite",
+        "at": "node:internal/streams/writable:626",
+        "ms": 6.617000000000001
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "record",
+        "at": "node_modules/postgres-array/index.js:35",
+        "ms": 6.595999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "subarray",
+        "at": "node:buffer:1346",
+        "ms": 6.541
+      },
+      {
+        "module": "perf preload",
+        "name": "(anonymous)",
+        "at": "perf/preload.mjs:153",
+        "ms": 6.388
+      },
+      {
+        "module": "npm: sonic-boom",
+        "name": "releaseWritingBuf",
+        "at": "node_modules/sonic-boom/index.js:275",
+        "ms": 6.212
+      },
+      {
+        "module": "(native)",
+        "name": "validate10",
+        "at": "",
+        "ms": 6.1499999999999995
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:net:1055",
+        "ms": 6.137
+      },
+      {
+        "module": "node internals",
+        "name": "clearBuffer",
+        "at": "node:internal/streams/writable:783",
+        "ms": 6.127
+      },
+      {
+        "module": "seats",
+        "name": "getByHall",
+        "at": "dist/modules/seats/application/seats.service.js:5",
+        "ms": 6.067
+      },
+      {
+        "module": "npm: fast-json-stringify",
+        "name": "asInteger",
+        "at": "node_modules/fast-json-stringify/lib/serializer.js:63",
+        "ms": 6.035
+      },
+      {
+        "module": "node internals",
+        "name": "_unrefTimer",
+        "at": "node:net:800",
+        "ms": 5.979
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "query",
+        "at": "node_modules/pg-pool/index.js:431",
+        "ms": 5.965999999999999
+      },
+      {
+        "module": "node internals",
+        "name": "_dump",
+        "at": "node:internal/http/incoming:564",
+        "ms": 5.96
+      },
+      {
+        "module": "seats",
+        "name": "getByHall",
+        "at": "dist/modules/seats/infrastructure/drizzle-seats.repository.js:15",
+        "ms": 5.952999999999999
+      },
+      {
+        "module": "bookings",
+        "name": "requestHash",
+        "at": "dist/modules/bookings/domain/booking.js:11",
+        "ms": 5.890000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "detachSocket",
+        "at": "node:internal/http/server:318",
+        "ms": 5.885
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:471",
+        "ms": 5.8839999999999995
+      },
+      {
+        "module": "showtimes",
+        "name": "listFutureByMovie",
+        "at": "dist/modules/showtimes/infrastructure/drizzle-showtimes.repository.js:16",
+        "ms": 5.880000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "Socket._read",
+        "at": "node:net:1071",
+        "ms": 5.874999999999999
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:117",
+        "ms": 5.821000000000001
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "cstring",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:40",
+        "ms": 5.811999999999999
+      },
+      {
+        "module": "npm: pg",
+        "name": "query.callback",
+        "at": "node_modules/pg/lib/client.js:690",
+        "ms": 5.808
+      },
+      {
+        "module": "node internals",
+        "name": "destroy",
+        "at": "node:internal/streams/destroy:49",
+        "ms": 5.804
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/sql/sql.js:362",
+        "ms": 5.802
+      },
+      {
+        "module": "node internals",
+        "name": "write",
+        "at": "node:buffer:1277",
+        "ms": 5.796
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/reply.js:109",
+        "ms": 5.7540000000000004
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "extractUsedTable",
+        "at": "node_modules/drizzle-orm/pg-core/utils.js:59",
+        "ms": 5.729
+      },
+      {
+        "module": "node internals",
+        "name": "storeHeader",
+        "at": "node:internal/http/outgoing:680",
+        "ms": 5.715999999999999
+      },
+      {
+        "module": "npm: pg",
+        "name": "ref",
+        "at": "node_modules/pg/lib/client.js:787",
+        "ms": 5.671
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/bootstrap/node:97",
+        "ms": 5.6690000000000005
+      },
+      {
+        "module": "node internals",
+        "name": "matchHeader",
+        "at": "node:internal/http/outgoing:715",
+        "ms": 5.654
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:150",
+        "ms": 5.636
+      },
+      {
+        "module": "node internals",
+        "name": "now",
+        "at": "node:internal/perf/performance:137",
+        "ms": 5.5
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preValidationCallback",
+        "at": "node_modules/fastify/lib/handle-request.js:106",
+        "ms": 5.468
+      },
+      {
+        "module": "node internals",
+        "name": "internalConnect",
+        "at": "node:net:1404",
+        "ms": 5.321
+      },
+      {
+        "module": "(native)",
+        "name": "validate11",
+        "at": "",
+        "ms": 4.999
+      },
+      {
+        "module": "bookings",
+        "name": "seatsOf",
+        "at": "dist/modules/bookings/application/bookings.service.js:36",
+        "ms": 4.845
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "queueCallback",
+        "at": "node_modules/pg-pool/index.js:211",
+        "ms": 4.829
+      },
+      {
+        "module": "(native)",
+        "name": "validate13",
+        "at": "",
+        "ms": 4.825
+      },
+      {
+        "module": "(native)",
+        "name": "RegExp: [^\\t\\x20-\\x7e\\x80-\\xff]",
+        "at": "",
+        "ms": 4.818
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "toQuery",
+        "at": "node_modules/drizzle-orm/sql/sql.js:60",
+        "ms": 4.816000000000001
+      },
+      {
+        "module": "(native)",
+        "name": "RegExp: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "at": "",
+        "ms": 4.8149999999999995
+      },
+      {
+        "module": "node internals",
+        "name": "howMuchToRead",
+        "at": "node:internal/streams/readable:678",
+        "ms": 4.805
+      },
+      {
+        "module": "node internals",
+        "name": "uncork",
+        "at": "node:internal/http/outgoing:338",
+        "ms": 4.758
+      },
+      {
+        "module": "npm: fastify",
+        "name": "hookIterator",
+        "at": "node_modules/fastify/lib/hooks.js:410",
+        "ms": 4.751
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "parse",
+        "at": "node_modules/postgres-array/index.js:61",
+        "ms": 4.75
+      },
+      {
+        "module": "node internals",
+        "name": "fromString",
+        "at": "node:buffer:586",
+        "ms": 4.747
+      },
+      {
+        "module": "npm: pg",
+        "name": "(anonymous)",
+        "at": "node_modules/pg/lib/client.js:689",
+        "ms": 4.746
+      },
+      {
+        "module": "node internals",
+        "name": "byteLength",
+        "at": "node:buffer:916",
+        "ms": 4.694
+      },
+      {
+        "module": "node internals",
+        "name": "incRefCount",
+        "at": "node:internal/timers:370",
+        "ms": 4.691000000000001
+      },
+      {
+        "module": "node internals",
+        "name": "createUnsafeAlignedBuffer",
+        "at": "node:internal/buffer:1132",
+        "ms": 4.686
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-pool/index.js:39",
+        "ms": 4.681
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous0",
+        "at": "",
+        "ms": 4.665
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preSerializationHook",
+        "at": "node_modules/fastify/lib/reply.js:524",
+        "ms": 4.659000000000001
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous2",
+        "at": "",
+        "ms": 4.621
+      },
+      {
+        "module": "node internals",
+        "name": "Timeout",
+        "at": "node:internal/timers:218",
+        "ms": 4.606
+      },
+      {
+        "module": "npm: fastify",
+        "name": "validateParam",
+        "at": "node_modules/fastify/lib/validation.js:343",
+        "ms": 4.602
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "writeValues",
+        "at": "node_modules/pg-protocol/dist/serializer.js:62",
+        "ms": 4.595
+      },
+      {
+        "module": "npm: fastify",
+        "name": "(anonymous)",
+        "at": "node_modules/fastify/lib/logger-factory.js:70",
+        "ms": 4.587
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "setBuffer",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:11",
+        "ms": 4.569
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/writable:506",
+        "ms": 4.569
+      },
+      {
+        "module": "showtimes",
+        "name": "(anonymous)",
+        "at": "dist/modules/showtimes/http/showtimes.routes.js:29",
+        "ms": 4.558
+      },
+      {
+        "module": "npm: pg",
+        "name": "_checkForMultirow",
+        "at": "node_modules/pg/lib/query.js:60",
+        "ms": 4.552
+      },
+      {
+        "module": "node internals",
+        "name": "asciiEqualIgnoreCase",
+        "at": "node:internal/http/incoming:583",
+        "ms": 4.552
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:361",
+        "ms": 4.519
+      },
+      {
+        "module": "node internals",
+        "name": "_destroy",
+        "at": "node:internal/streams/destroy:90",
+        "ms": 4.496
+      },
+      {
+        "module": "node internals",
+        "name": "publish",
+        "at": "node:diagnostics_channel:214",
+        "ms": 4.492
+      },
+      {
+        "module": "node internals",
+        "name": "afterWriteDispatched",
+        "at": "node:internal/stream_base_commons:132",
+        "ms": 4.476
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "safeDecodeURINativeScan",
+        "at": "node_modules/find-my-way/lib/url-sanitizer.js:57",
+        "ms": 4.459
+      },
+      {
+        "module": "npm: pino",
+        "name": "asChindings",
+        "at": "node_modules/pino/lib/tools.js:238",
+        "ms": 4.408
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous2",
+        "at": "",
+        "ms": 4.4030000000000005
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "asc",
+        "at": "node_modules/drizzle-orm/sql/expressions/select.js:2",
+        "ms": 4.39
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_isFull",
+        "at": "node_modules/pg-pool/index.js:119",
+        "ms": 4.374
+      },
+      {
+        "module": "node internals",
+        "name": "unrefActive",
+        "at": "node:internal/timers:392",
+        "ms": 4.354
+      },
+      {
+        "module": "app",
+        "name": "(anonymous)",
+        "at": "dist/app/request-context.js:31",
+        "ms": 4.335999999999999
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "empty",
+        "at": "node_modules/drizzle-orm/sql/sql.js:294",
+        "ms": 4.305
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgPreparedQuery",
+        "at": "node_modules/drizzle-orm/pg-core/session.js:8",
+        "ms": 3.9229999999999996
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/writable:130",
+        "ms": 3.9000000000000004
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "string",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:35",
+        "ms": 3.8970000000000002
+      },
+      {
+        "module": "npm: fastify",
+        "name": "ContentTypeParser.run",
+        "at": "node_modules/fastify/lib/content-type-parser.js:192",
+        "ms": 3.8899999999999997
+      },
+      {
+        "module": "node internals",
+        "name": "createHash",
+        "at": "node:crypto:150",
+        "ms": 3.873
+      },
+      {
+        "module": "node internals",
+        "name": "initAsyncResource",
+        "at": "node:internal/timers:203",
+        "ms": 3.8689999999999998
+      },
+      {
+        "module": "movies",
+        "name": "listMovies",
+        "at": "dist/modules/movies/application/movies.service.js:4",
+        "ms": 3.7849999999999997
+      },
+      {
+        "module": "node internals",
+        "name": "Socket.connect",
+        "at": "node:net:1580",
+        "ms": 3.7600000000000002
+      },
+      {
+        "module": "shared",
+        "name": "now",
+        "at": "dist/shared/clock.js:2",
+        "ms": 3.726
+      },
+      {
+        "module": "npm: fastify",
+        "name": "Reply.header",
+        "at": "node_modules/fastify/lib/reply.js:273",
+        "ms": 3.7219999999999995
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:119",
+        "ms": 3.702
+      },
+      {
+        "module": "node internals",
+        "name": "get hasSubscribers",
+        "at": "node:diagnostics_channel:399",
+        "ms": 3.693
+      },
+      {
+        "module": "npm: toad-cache",
+        "name": "get",
+        "at": "node_modules/toad-cache/dist/toad-cache.cjs:102",
+        "ms": 3.6769999999999996
+      },
+      {
+        "module": "npm: fastify",
+        "name": "answer",
+        "at": "node_modules/fastify/lib/validation.js:379",
+        "ms": 3.654
+      },
+      {
+        "module": "node internals",
+        "name": "Socket._write",
+        "at": "node:net:1335",
+        "ms": 3.649
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/writable:515",
+        "ms": 3.646
+      },
+      {
+        "module": "npm: fastify",
+        "name": "onResponseCallback",
+        "at": "node_modules/fastify/lib/reply.js:1018",
+        "ms": 3.645
+      },
+      {
+        "module": "node internals",
+        "name": "getHeader",
+        "at": "node:internal/http/outgoing:915",
+        "ms": 3.637
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "isSQLWrapper",
+        "at": "node_modules/drizzle-orm/sql/sql.js:11",
+        "ms": 3.6359999999999997
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "Field",
+        "at": "node_modules/pg-protocol/dist/messages.js:62",
+        "ms": 3.6340000000000003
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgInsertBuilder",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:11",
+        "ms": 3.625
+      },
+      {
+        "module": "seats",
+        "name": "getByIds",
+        "at": "dist/modules/seats/application/seats.service.js:6",
+        "ms": 3.612
+      },
+      {
+        "module": "showtimes",
+        "name": "required",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:3",
+        "ms": 3.607
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "bindIfParam",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:14",
+        "ms": 3.5860000000000003
+      },
+      {
+        "module": "shared",
+        "name": "contextLogFields",
+        "at": "dist/shared/logger.js:6",
+        "ms": 3.553
+      },
+      {
+        "module": "npm: quick-format-unescaped",
+        "name": "format",
+        "at": "node_modules/quick-format-unescaped/index.js:8",
+        "ms": 3.544
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "sqlToQuery",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:428",
+        "ms": 3.5170000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "push",
+        "at": "node:internal/fixed_queue:76",
+        "ms": 3.5140000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "_finish",
+        "at": "node:internal/http/outgoing:1388",
+        "ms": 3.505
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "createSetOperator",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:348",
+        "ms": 3.502
+      },
+      {
+        "module": "npm: fast-json-stringify",
+        "name": "asString",
+        "at": "node_modules/fast-json-stringify/lib/serializer.js:130",
+        "ms": 3.5
+      },
+      {
+        "module": "node internals",
+        "name": "afterWriteTick",
+        "at": "node:internal/streams/writable:732",
+        "ms": 3.473
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:78",
+        "ms": 3.4720000000000004
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "isDriverValueEncoder",
+        "at": "node_modules/drizzle-orm/sql/sql.js:252",
+        "ms": 3.4479999999999995
+      },
+      {
+        "module": "npm: fastify",
+        "name": "onSendHookRunner",
+        "at": "node_modules/fastify/lib/hooks.js:278",
+        "ms": 3.4259999999999997
+      },
+      {
+        "module": "npm: fastify",
+        "name": "setupResponseListeners",
+        "at": "node_modules/fastify/lib/reply.js:974",
+        "ms": 3.388
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "SQL",
+        "at": "node_modules/drizzle-orm/sql/sql.js:52",
+        "ms": 3.388
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_isAboveMin",
+        "at": "node_modules/pg-pool/index.js:123",
+        "ms": 3.372
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:28",
+        "ms": 3.372
+      },
+      {
+        "module": "npm: secure-json-parse",
+        "name": "_parse",
+        "at": "node_modules/secure-json-parse/index.js:17",
+        "ms": 3.371
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:net:2972",
+        "ms": 3.37
+      },
+      {
+        "module": "app",
+        "name": "(anonymous)",
+        "at": "dist/app/request-context.js:52",
+        "ms": 3.3680000000000003
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:111",
+        "ms": 3.3600000000000003
+      },
+      {
+        "module": "shared",
+        "name": "runWithContext",
+        "at": "dist/shared/context.js:4",
+        "ms": 3.354
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "fillPlaceholders",
+        "at": "node_modules/drizzle-orm/sql/sql.js:361",
+        "ms": 3.3360000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "afterWrite",
+        "at": "node:internal/streams/writable:738",
+        "ms": 3.33
+      },
+      {
+        "module": "node internals",
+        "name": "_flush",
+        "at": "node:internal/http/outgoing:1413",
+        "ms": 3.3120000000000003
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/http/bookings.routes.js:95",
+        "ms": 3.303
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:66",
+        "ms": 3.302
+      },
+      {
+        "module": "node internals",
+        "name": "matchKnownFields",
+        "at": "node:internal/http/incoming:398",
+        "ms": 3.285
+      },
+      {
+        "module": "node internals",
+        "name": "copyImpl",
+        "at": "node:buffer:256",
+        "ms": 3.2720000000000002
+      },
+      {
+        "module": "node internals",
+        "name": "randomUUID",
+        "at": "node:internal/crypto/random:476",
+        "ms": 3.227
+      },
+      {
+        "module": "npm: fastify",
+        "name": "preRouting",
+        "at": "node_modules/fastify/fastify.js:802",
+        "ms": 3.2009999999999996
+      },
+      {
+        "module": "node internals",
+        "name": "randomFillSync",
+        "at": "node:internal/crypto/random:167",
+        "ms": 3.192
+      },
+      {
+        "module": "npm: fast-json-stringify",
+        "name": "asBoolean",
+        "at": "node_modules/fast-json-stringify/lib/serializer.js:93",
+        "ms": 3.1559999999999997
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "uint32",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:30",
+        "ms": 2.805
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/reply.js:115",
+        "ms": 2.678
+      },
+      {
+        "module": "node internals",
+        "name": "unenroll",
+        "at": "node:timers:73",
+        "ms": 2.6710000000000003
+      },
+      {
+        "module": "bookings",
+        "name": "toDto",
+        "at": "dist/modules/bookings/application/bookings.service.js:22",
+        "ms": 2.665
+      },
+      {
+        "module": "node internals",
+        "name": "compareTimersLists",
+        "at": "node:internal/timers:507",
+        "ms": 2.644
+      },
+      {
+        "module": "node internals",
+        "name": "peek",
+        "at": "node:internal/linkedlist:10",
+        "ms": 2.594
+      },
+      {
+        "module": "bookings",
+        "name": "create",
+        "at": "dist/modules/bookings/application/bookings.service.js:73",
+        "ms": 2.5620000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "peek",
+        "at": "node:internal/priority_queue:30",
+        "ms": 2.5540000000000003
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:106",
+        "ms": 2.509
+      },
+      {
+        "module": "node internals",
+        "name": "set",
+        "at": "node:internal/streams/writable:261",
+        "ms": 2.496
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:1876",
+        "ms": 2.495
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/reply.js:84",
+        "ms": 2.491
+      },
+      {
+        "module": "node internals",
+        "name": "cache",
+        "at": "node:internal/http:39",
+        "ms": 2.4859999999999998
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "and",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:26",
+        "ms": 2.481
+      },
+      {
+        "module": "(native)",
+        "name": "validate12",
+        "at": "",
+        "ms": 2.48
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "raw",
+        "at": "node_modules/drizzle-orm/sql/sql.js:302",
+        "ms": 2.447
+      },
+      {
+        "module": "shared",
+        "name": "executor",
+        "at": "dist/shared/db/executor.js:7",
+        "ms": 2.4370000000000003
+      },
+      {
+        "module": "app",
+        "name": "requestCompleted",
+        "at": "dist/app/request-context.js:35",
+        "ms": 2.432
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "execute",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/delete.js:82",
+        "ms": 2.426
+      },
+      {
+        "module": "node internals",
+        "name": "getRawHeader",
+        "at": "node:internal/http/incoming:599",
+        "ms": 2.4219999999999997
+      },
+      {
+        "module": "npm: fastify",
+        "name": "validationCompleted",
+        "at": "node_modules/fastify/lib/handle-request.js:126",
+        "ms": 2.41
+      },
+      {
+        "module": "npm: fastify",
+        "name": "Request",
+        "at": "node_modules/fastify/lib/request.js:31",
+        "ms": 2.403
+      },
+      {
+        "module": "node internals",
+        "name": "flow",
+        "at": "node:internal/streams/readable:1386",
+        "ms": 2.402
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:1953",
+        "ms": 2.397
+      },
+      {
+        "module": "perf preload",
+        "name": "(anonymous)",
+        "at": "perf/preload.mjs:127",
+        "ms": 2.3869999999999996
+      },
+      {
+        "module": "node internals",
+        "name": "resetSocketTimeout",
+        "at": "node:internal/http/server:1470",
+        "ms": 2.364
+      },
+      {
+        "module": "showtimes",
+        "name": "(anonymous)",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:24",
+        "ms": 2.356
+      },
+      {
+        "module": "node internals",
+        "name": "maybeReadMore_",
+        "at": "node:internal/streams/readable:933",
+        "ms": 2.3520000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "OutgoingMessage",
+        "at": "node:internal/http/outgoing:127",
+        "ms": 2.3419999999999996
+      },
+      {
+        "module": "node internals",
+        "name": "newAsyncId",
+        "at": "node:internal/async_hooks:427",
+        "ms": 2.3419999999999996
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgDatabase",
+        "at": "node_modules/drizzle-orm/pg-core/db.js:17",
+        "ms": 2.339
+      },
+      {
+        "module": "npm: pg",
+        "name": "_handleDataRow",
+        "at": "node_modules/pg/lib/client.js:455",
+        "ms": 2.3360000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "IncomingMessage.<computed>",
+        "at": "node:internal/http/incoming:239",
+        "ms": 2.335
+      },
+      {
+        "module": "npm: pg-types",
+        "name": "create",
+        "at": "node_modules/pg-types/lib/arrayParser.js:4",
+        "ms": 2.332
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "onConflictDoNothing",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:100",
+        "ms": 2.324
+      },
+      {
+        "module": "node internals",
+        "name": "onEofChunk",
+        "at": "node:internal/streams/readable:848",
+        "ms": 2.3200000000000003
+      },
+      {
+        "module": "npm: pg",
+        "name": "Result",
+        "at": "node_modules/pg/lib/result.js:11",
+        "ms": 2.3150000000000004
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:188",
+        "ms": 2.313
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "query",
+        "at": "node_modules/pg-protocol/dist/serializer.js:35",
+        "ms": 2.3040000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "insertGuarded",
+        "at": "node:internal/timers:400",
+        "ms": 2.299
+      },
+      {
+        "module": "node internals",
+        "name": "getTimerDuration",
+        "at": "node:internal/timers:490",
+        "ms": 2.295
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/trace_events:32",
+        "ms": 2.285
+      },
+      {
+        "module": "npm: pg",
+        "name": "prepare",
+        "at": "node_modules/pg/lib/query.js:213",
+        "ms": 2.28
+      },
+      {
+        "module": "(anonymous)",
+        "name": "(anonymous)",
+        "at": "",
+        "ms": 2.2750000000000004
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/streams/readable:1219",
+        "ms": 2.271
+      },
+      {
+        "module": "node internals",
+        "name": "fromStringFast",
+        "at": "node:buffer:553",
+        "ms": 2.2649999999999997
+      },
+      {
+        "module": "node internals",
+        "name": "get hasSubscribers",
+        "at": "node:diagnostics_channel:493",
+        "ms": 2.255
+      },
+      {
+        "module": "node internals",
+        "name": "readUInt32BE",
+        "at": "node:internal/buffer:312",
+        "ms": 2.238
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildFromTable",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:230",
+        "ms": 2.237
+      },
+      {
+        "module": "seats",
+        "name": "getByIds",
+        "at": "dist/modules/seats/infrastructure/drizzle-seats.repository.js:27",
+        "ms": 2.237
+      },
+      {
+        "module": "npm: fastify",
+        "name": "Reply.getHeader",
+        "at": "node_modules/fastify/lib/reply.js:243",
+        "ms": 2.2359999999999998
+      },
+      {
+        "module": "node internals",
+        "name": "readInt16BE",
+        "at": "node:internal/buffer:509",
+        "ms": 2.2220000000000004
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "int16",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:15",
+        "ms": 2.205
+      },
+      {
+        "module": "bookings",
+        "name": "save",
+        "at": "dist/modules/bookings/infrastructure/drizzle-bookings.repository.js:64",
+        "ms": 2.189
+      },
+      {
+        "module": "npm: pg",
+        "name": "addRow",
+        "at": "node_modules/pg/lib/result.js:78",
+        "ms": 2.1879999999999997
+      },
+      {
+        "module": "npm: pg",
+        "name": "parse",
+        "at": "node_modules/pg/lib/connection.js:183",
+        "ms": 2.187
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "execute",
+        "at": "node_modules/drizzle-orm/pg-core/db.js:273",
+        "ms": 2.183
+      },
+      {
+        "module": "node internals",
+        "name": "ServerResponse",
+        "at": "node:internal/http/server:214",
+        "ms": 2.162
+      },
+      {
+        "module": "node internals",
+        "name": "get hasSubscribers",
+        "at": "node:diagnostics_channel:210",
+        "ms": 2.1559999999999997
+      },
+      {
+        "module": "node internals",
+        "name": "getResponseOptions",
+        "at": "node:internal/http/server:1314",
+        "ms": 2.149
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "insert",
+        "at": "node_modules/drizzle-orm/pg-core/db.js:239",
+        "ms": 2.136
+      },
+      {
+        "module": "node internals",
+        "name": "_copyActual",
+        "at": "node:buffer:292",
+        "ms": 2.135
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "escapeParam",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:76",
+        "ms": 2.1340000000000003
+      },
+      {
+        "module": "node internals",
+        "name": "emitCloseNT",
+        "at": "node:internal/streams/destroy:133",
+        "ms": 2.092
+      },
+      {
+        "module": "npm: fastify",
+        "name": "handler",
+        "at": "node_modules/fastify/lib/handle-request.js:89",
+        "ms": 2.058
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/fs/utils:953",
+        "ms": 2.021
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "orderBy",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:640",
+        "ms": 2.018
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "(anonymous)",
+        "at": "node_modules/pg-pool/index.js:372",
+        "ms": 1.944
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/duplex:160",
+        "ms": 1.434
+      },
+      {
+        "module": "bookings",
+        "name": "claimKey",
+        "at": "dist/modules/bookings/infrastructure/drizzle-bookings.repository.js:32",
+        "ms": 1.404
+      },
+      {
+        "module": "npm: fastify",
+        "name": "rawBody",
+        "at": "node_modules/fastify/lib/content-type-parser.js:245",
+        "ms": 1.349
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "groupBy",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:626",
+        "ms": 1.331
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/http/bookings.routes.js:122",
+        "ms": 1.328
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:98",
+        "ms": 1.319
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getTransactionConfigSQL",
+        "at": "node_modules/drizzle-orm/pg-core/session.js:148",
+        "ms": 1.317
+      },
+      {
+        "module": "node internals",
+        "name": "stringToFlags",
+        "at": "node:internal/fs/utils:817",
+        "ms": 1.315
+      },
+      {
+        "module": "(native)",
+        "name": "parse",
+        "at": "",
+        "ms": 1.308
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/application/bookings.service.js:146",
+        "ms": 1.296
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "gt",
+        "at": "node_modules/drizzle-orm/sql/expressions/conditions.js:61",
+        "ms": 1.292
+      },
+      {
+        "module": "node internals",
+        "name": "shift",
+        "at": "node:internal/fixed_queue:81",
+        "ms": 1.283
+      },
+      {
+        "module": "npm: fastify",
+        "name": "asResValue",
+        "at": "node_modules/fastify/lib/logger-pino.js:58",
+        "ms": 1.282
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/writable:1108",
+        "ms": 1.282
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "QueryPromise",
+        "at": "node_modules/drizzle-orm/query-promise.js:4",
+        "ms": 1.28
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:1836",
+        "ms": 1.272
+      },
+      {
+        "module": "node internals",
+        "name": "utcDate",
+        "at": "node:internal/http:27",
+        "ms": 1.27
+      },
+      {
+        "module": "npm: find-my-way",
+        "name": "matchSingleCharPrefix",
+        "at": "node_modules/find-my-way/lib/node.js:16",
+        "ms": 1.265
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgTransaction",
+        "at": "node_modules/drizzle-orm/pg-core/session.js:138",
+        "ms": 1.261
+      },
+      {
+        "module": "shared",
+        "name": "run",
+        "at": "dist/shared/db/unit-of-work.js:12",
+        "ms": 1.259
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous1",
+        "at": "",
+        "ms": 1.255
+      },
+      {
+        "module": "node internals",
+        "name": "update",
+        "at": "node:internal/crypto/hash:179",
+        "ms": 1.247
+      },
+      {
+        "module": "node internals",
+        "name": "percolateDown",
+        "at": "node:internal/priority_queue:38",
+        "ms": 1.245
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildUpdateQuery",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:117",
+        "ms": 1.237
+      },
+      {
+        "module": "npm: fastify",
+        "name": "wrapThenable",
+        "at": "node_modules/fastify/lib/wrap-thenable.js:12",
+        "ms": 1.236
+      },
+      {
+        "module": "perf preload",
+        "name": "(anonymous)",
+        "at": "perf/preload.mjs:115",
+        "ms": 1.236
+      },
+      {
+        "module": "npm: fastify",
+        "name": "onSendHook",
+        "at": "node_modules/fastify/lib/reply.js:565",
+        "ms": 1.234
+      },
+      {
+        "module": "npm: fastify",
+        "name": "now",
+        "at": "node_modules/fastify/lib/logger-factory.js:145",
+        "ms": 1.232
+      },
+      {
+        "module": "node internals",
+        "name": "listenerCount",
+        "at": "node:events:835",
+        "ms": 1.231
+      },
+      {
+        "module": "shared",
+        "name": "withRetry.log.log",
+        "at": "dist/shared/db/unit-of-work.js:16",
+        "ms": 1.228
+      },
+      {
+        "module": "node internals",
+        "name": "getDefaultTriggerAsyncId",
+        "at": "node:internal/async_hooks:443",
+        "ms": 1.217
+      },
+      {
+        "module": "node internals",
+        "name": "isEmpty",
+        "at": "node:internal/linkedlist:45",
+        "ms": 1.216
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:182",
+        "ms": 1.213
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "returning",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:73",
+        "ms": 1.205
+      },
+      {
+        "module": "node internals",
+        "name": "parseFileMode",
+        "at": "node:internal/validators:73",
+        "ms": 1.204
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/reply.js:103",
+        "ms": 1.196
+      },
+      {
+        "module": "node internals",
+        "name": "set",
+        "at": "node:internal/http/outgoing:302",
+        "ms": 1.194
+      },
+      {
+        "module": "node internals",
+        "name": "checkInvalidHeaderChar",
+        "at": "node:internal/http/common:281",
+        "ms": 1.192
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapFromDriverValue",
+        "at": "node_modules/drizzle-orm/column.js:40",
+        "ms": 1.191
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:201",
+        "ms": 1.187
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:165",
+        "ms": 1.184
+      },
+      {
+        "module": "node internals",
+        "name": "memoryUsage",
+        "at": "node:internal/process/per_thread:216",
+        "ms": 1.182
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgInsertBase",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:64",
+        "ms": 1.175
+      },
+      {
+        "module": "node internals",
+        "name": "_finish",
+        "at": "node:internal/http/server:257",
+        "ms": 1.175
+      },
+      {
+        "module": "node internals",
+        "name": "from",
+        "at": "node:buffer:352",
+        "ms": 1.173
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "parseReadyForQueryMessage",
+        "at": "node_modules/pg-protocol/dist/parser.js:172",
+        "ms": 1.162
+      },
+      {
+        "module": "node internals",
+        "name": "parserOnMessageComplete",
+        "at": "node:internal/http/common:143",
+        "ms": 1.156
+      },
+      {
+        "module": "node internals",
+        "name": "emitDestroyScript",
+        "at": "node:internal/async_hooks:535",
+        "ms": 1.154
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "setToken",
+        "at": "node_modules/drizzle-orm/pg-core/session.js:28",
+        "ms": 1.152
+      },
+      {
+        "module": "npm: pg-pool",
+        "name": "_releaseOnce",
+        "at": "node_modules/pg-pool/index.js:369",
+        "ms": 1.152
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/request.js:278",
+        "ms": 1.151
+      },
+      {
+        "module": "node internals",
+        "name": "utcDateHeader",
+        "at": "node:internal/http:34",
+        "ms": 1.15
+      },
+      {
+        "module": "npm: pino",
+        "name": "noop",
+        "at": "node_modules/pino/lib/tools.js:37",
+        "ms": 1.149
+      },
+      {
+        "module": "node internals",
+        "name": "normalizeEncoding",
+        "at": "node:internal/util:258",
+        "ms": 1.147
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildUpdateSet",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:100",
+        "ms": 1.145
+      },
+      {
+        "module": "npm: @fastify/ajv-compiler",
+        "name": "ucs2length",
+        "at": "node_modules/@fastify/ajv-compiler/node_modules/ajv/dist/runtime/ucs2length.js:5",
+        "ms": 1.144
+      },
+      {
+        "module": "bookings",
+        "name": "authenticate",
+        "at": "dist/modules/bookings/application/bookings.service.js:54",
+        "ms": 1.143
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "where",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/select.js:580",
+        "ms": 1.142
+      },
+      {
+        "module": "bookings",
+        "name": "loadUser",
+        "at": "dist/modules/bookings/http/bookings.routes.js:88",
+        "ms": 1.14
+      },
+      {
+        "module": "node internals",
+        "name": "hasRejectionToWarn",
+        "at": "node:internal/process/promises:139",
+        "ms": 1.14
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/writable:1049",
+        "ms": 1.139
+      },
+      {
+        "module": "node internals",
+        "name": "isLenient",
+        "at": "node:internal/http/common:309",
+        "ms": 1.139
+      },
+      {
+        "module": "app",
+        "name": "childLoggerFactory",
+        "at": "dist/app/app.js:41",
+        "ms": 1.13
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "buildWithCTE",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:82",
+        "ms": 1.13
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous1",
+        "at": "",
+        "ms": 1.13
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "delete",
+        "at": "node_modules/drizzle-orm/pg-core/db.js:266",
+        "ms": 1.128
+      },
+      {
+        "module": "shared",
+        "name": "db.transaction.isolationLevel",
+        "at": "dist/shared/db/unit-of-work.js:16",
+        "ms": 1.125
+      },
+      {
+        "module": "bookings",
+        "name": "(anonymous)",
+        "at": "dist/modules/bookings/application/bookings.service.js:119",
+        "ms": 1.124
+      },
+      {
+        "module": "node internals",
+        "name": "processHeader",
+        "at": "node:internal/http/outgoing:645",
+        "ms": 1.124
+      },
+      {
+        "module": "node internals",
+        "name": "removeStoresFromResource",
+        "at": "node:internal/timers:134",
+        "ms": 1.122
+      },
+      {
+        "module": "node internals",
+        "name": "isLenientHeaderValidation",
+        "at": "node:internal/http/outgoing:210",
+        "ms": 1.122
+      },
+      {
+        "module": "npm: fastify",
+        "name": "isLogDisabled",
+        "at": "node_modules/fastify/lib/log-controller.js:34",
+        "ms": 1.121
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "PgInsertBase",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:71",
+        "ms": 1.121
+      },
+      {
+        "module": "npm: fastify",
+        "name": "defaultJsonParser",
+        "at": "node_modules/fastify/lib/content-type-parser.js:332",
+        "ms": 1.118
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "getColumnCasing",
+        "at": "node_modules/drizzle-orm/casing.js:26",
+        "ms": 1.118
+      },
+      {
+        "module": "bookings",
+        "name": "sortSeatIds",
+        "at": "dist/modules/bookings/domain/booking.js:4",
+        "ms": 1.115
+      },
+      {
+        "module": "node internals",
+        "name": "decRefCount",
+        "at": "node:internal/timers:377",
+        "ms": 1.114
+      },
+      {
+        "module": "node internals",
+        "name": "parserOnBody",
+        "at": "node:internal/http/common:128",
+        "ms": 1.114
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "execute",
+        "at": "node_modules/pg-protocol/dist/serializer.js:115",
+        "ms": 1.112
+      },
+      {
+        "module": "node internals",
+        "name": "isFull",
+        "at": "node:internal/fixed_queue:72",
+        "ms": 1.112
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/request.js:233",
+        "ms": 1.111
+      },
+      {
+        "module": "node internals",
+        "name": "NodeError",
+        "at": "node:internal/errors:505",
+        "ms": 1.111
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:34",
+        "ms": 1.11
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapUpdateSet",
+        "at": "node_modules/drizzle-orm/utils.js:83",
+        "ms": 1.108
+      },
+      {
+        "module": "showtimes",
+        "name": "(anonymous)",
+        "at": "dist/modules/showtimes/application/showtimes.service.js:42",
+        "ms": 1.108
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous3",
+        "at": "",
+        "ms": 1.106
+      },
+      {
+        "module": "node internals",
+        "name": "writeU_Int32BE",
+        "at": "node:internal/buffer:808",
+        "ms": 1.103
+      },
+      {
+        "module": "node internals",
+        "name": "get hasSubscribers",
+        "at": "node:diagnostics_channel:277",
+        "ms": 1.103
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "consumeDimensions",
+        "at": "node_modules/postgres-array/index.js:52",
+        "ms": 1.102
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "int32",
+        "at": "node_modules/pg-protocol/dist/buffer-reader.js:25",
+        "ms": 1.102
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "set",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/update.js:28",
+        "ms": 1.1
+      },
+      {
+        "module": "npm: pg",
+        "name": "ConnectionParameters",
+        "at": "node_modules/pg/lib/connection-parameters.js:53",
+        "ms": 1.098
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "mapToDriverValue",
+        "at": "node_modules/drizzle-orm/column.js:43",
+        "ms": 1.097
+      },
+      {
+        "module": "node internals",
+        "name": "emitAfterScript",
+        "at": "node:internal/async_hooks:527",
+        "ms": 1.096
+      },
+      {
+        "module": "npm: postgres-array",
+        "name": "ArrayParser",
+        "at": "node_modules/postgres-array/index.js:8",
+        "ms": 1.093
+      },
+      {
+        "module": "node internals",
+        "name": "refresh",
+        "at": "node:internal/timers:273",
+        "ms": 1.092
+      },
+      {
+        "module": "node internals",
+        "name": "onDestroy",
+        "at": "node:internal/streams/destroy:93",
+        "ms": 1.091
+      },
+      {
+        "module": "node internals",
+        "name": "onParserExecute",
+        "at": "node:internal/http/server:984",
+        "ms": 1.09
+      },
+      {
+        "module": "bookings",
+        "name": "cancel",
+        "at": "dist/modules/bookings/infrastructure/drizzle-bookings.repository.js:102",
+        "ms": 1.09
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "NodePgSession",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:154",
+        "ms": 1.087
+      },
+      {
+        "module": "app",
+        "name": "incomingRequest",
+        "at": "dist/app/request-context.js:30",
+        "ms": 1.084
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "execute",
+        "at": "node_modules/drizzle-orm/pg-core/query-builders/insert.js:181",
+        "ms": 1.081
+      },
+      {
+        "module": "node internals",
+        "name": "AsyncResource",
+        "at": "node:async_hooks:180",
+        "ms": 1.08
+      },
+      {
+        "module": "npm: secure-json-parse",
+        "name": "parse",
+        "at": "node_modules/secure-json-parse/index.js:129",
+        "ms": 1.08
+      },
+      {
+        "module": "shared",
+        "name": "setCurrentUser",
+        "at": "dist/shared/context.js:12",
+        "ms": 1.077
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:events:272",
+        "ms": 1.076
+      },
+      {
+        "module": "node internals",
+        "name": "ensureMutableListenerArray",
+        "at": "node:events:907",
+        "ms": 1.075
+      },
+      {
+        "module": "node internals",
+        "name": "isValidHeaderName",
+        "at": "node:internal/http/outgoing:761",
+        "ms": 1.064
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/bootstrap/node:442",
+        "ms": 1.063
+      },
+      {
+        "module": "npm: pg-protocol",
+        "name": "reserveUnsafe",
+        "at": "node_modules/pg-protocol/dist/buffer-writer.js:85",
+        "ms": 1.057
+      },
+      {
+        "module": "node internals",
+        "name": "endReadable",
+        "at": "node:internal/streams/readable:2125",
+        "ms": 1.0559999999999998
+      },
+      {
+        "module": "node internals",
+        "name": "getDefaultHighWaterMark",
+        "at": "node:internal/streams/state:20",
+        "ms": 1.055
+      },
+      {
+        "module": "npm: pg",
+        "name": "requiresPreparation",
+        "at": "node_modules/pg/lib/query.js:35",
+        "ms": 1.047
+      },
+      {
+        "module": "node internals",
+        "name": "(anonymous)",
+        "at": "node:internal/validators:229",
+        "ms": 1.041
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "execute",
+        "at": "node_modules/drizzle-orm/node-postgres/session.js:100",
+        "ms": 1.038
+      },
+      {
+        "module": "movies",
+        "name": "(anonymous)",
+        "at": "dist/modules/movies/http/movies.routes.js:14",
+        "ms": 1.034
+      },
+      {
+        "module": "npm: drizzle-orm",
+        "name": "(anonymous)",
+        "at": "node_modules/drizzle-orm/pg-core/dialect.js:359",
+        "ms": 1.031
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/http/incoming:120",
+        "ms": 1.006
+      },
+      {
+        "module": "(native)",
+        "name": "anonymous1",
+        "at": "",
+        "ms": 0.976
+      },
+      {
+        "module": "shared",
+        "name": "isUuid",
+        "at": "dist/shared/kernel/uuid.js:4",
+        "ms": 0.973
+      },
+      {
+        "module": "node internals",
+        "name": "socketOnClose",
+        "at": "node:internal/http/server:932",
+        "ms": 0.731
+      },
+      {
+        "module": "node internals",
+        "name": "enabledHooksExist",
+        "at": "node:internal/async_hooks:484",
+        "ms": 0.265
+      },
+      {
+        "module": "node internals",
+        "name": "get",
+        "at": "node:internal/streams/readable:1972",
+        "ms": 0.07
+      },
+      {
+        "module": "npm: fastify",
+        "name": "get",
+        "at": "node_modules/fastify/lib/reply.js:89",
+        "ms": 0.021
+      },
+      {
+        "module": "node internals",
+        "name": "checkError",
+        "at": "node:internal/streams/destroy:33",
+        "ms": 0.01
+      }
+    ],
+    "modules": {
+      "(native)": 4722.216999999999,
+      "(idle)": 102633.23200000045,
+      "node internals": 2378.0170000000007,
+      "npm: drizzle-orm": 3642.2230000000013,
+      "bookings": 272.7789999999999,
+      "(garbage collector)": 791.1339999999999,
+      "npm: pg": 1100.2349999999997,
+      "perf preload": 474.888,
+      "(program)": 850.2279999999996,
+      "npm: pg-protocol": 354.38599999999997,
+      "npm: pino": 303.61400000000003,
+      "npm: pg-pool": 222.50900000000001,
+      "npm: fast-json-stringify": 204.81300000000007,
+      "npm: fastify": 531.9079999999998,
+      "showtimes": 165.049,
+      "(anonymous)": 119.094,
+      "app": 94.009,
+      "movies": 31.778999999999996,
+      "npm: sonic-boom": 74.851,
+      "npm: find-my-way": 120.246,
+      "npm: postgres-array": 79.336,
+      "seats": 47.2,
+      "shared": 18.732,
+      "npm: pg-types": 40.011,
+      "users": 10.095999999999998,
+      "npm: quick-format-unescaped": 3.544,
+      "npm: toad-cache": 3.6769999999999996,
+      "npm: secure-json-parse": 4.4510000000000005,
+      "npm: @fastify/ajv-compiler": 1.144
+    },
+    "fromProfileStart": false
+  }
+}

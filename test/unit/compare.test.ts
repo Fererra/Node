@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareText } from '../../src/shared/kernel/compare.js';
+import { compareText } from '@cinema/kernel';
 
 describe('compareText', () => {
   it('is negative when a comes first', () => {

@@ -5,3 +5,10 @@ coverage/
 .env
 *.pdf
 .stryker-tmp/
+# Stryker's Vitest runner copies its setup file into the working
+# directory; an in-place run whose worker was restarted can leave it.
+stryker-setup-*.js
+# Spec 05 NFR-6: raw k6 output, CPU profiles and preload records stay
+# local; only the summaries in docs/perf/ are committed.
+perf/out/
+*.cpuprofile

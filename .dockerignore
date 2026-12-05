@@ -5,5 +5,8 @@
 !tsconfig.json
 !tsconfig.build.json
 !src/
+!packages/
+packages/*/dist/
+packages/*/node_modules/
 !migrations/
 **/*.test.ts

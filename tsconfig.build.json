@@ -2,6 +2,9 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
+    // Compile against the packages' declarations ("default" -> dist), so
+    // their sources don't end up in the app's dist (spec 05 FR-9).
+    "customConditions": [],
     "rootDir": "src",
     "outDir": "dist",
     "sourceMap": true

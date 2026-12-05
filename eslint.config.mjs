@@ -3,7 +3,15 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', 'reports/', '.stryker-tmp/'] },
+  {
+    ignores: [
+      '**/dist/',
+      'coverage/',
+      'reports/',
+      '.stryker-tmp/',
+      'stryker-setup-*.js',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
@@ -21,7 +29,11 @@ export default tseslint.config(
   {
     // NFR-4: errors reach the one global error handler; http and
     // application may throw, but never catch.
-    files: ['src/modules/*/http/**/*.ts', 'src/modules/*/application/**/*.ts'],
+    files: [
+      'src/modules/*/http/**/*.ts',
+      'src/modules/*/application/**/*.ts',
+      'packages/bookings/src/application/**/*.ts',
+    ],
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -42,7 +54,7 @@ export default tseslint.config(
   },
   {
     // Spec 03 AC-1: unit tests import nothing that does I/O.
-    files: ['test/unit/**/*.ts'],
+    files: ['test/unit/**/*.ts', 'packages/bookings/test/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -91,5 +103,12 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // k6 scenarios (spec 05 FR-2) run in k6's runtime, with its globals.
+    files: ['perf/*.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', __VU: 'readonly', open: 'readonly' },
+    },
   },
 );

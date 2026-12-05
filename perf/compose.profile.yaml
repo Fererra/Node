@@ -1,0 +1,19 @@
+# `perf:profile` (spec 05 FR-4): the same image and limits as app-perf,
+# started with --cpu-prof into a mounted directory and the preload
+# mounted under /app/perf. Merged over compose.yaml by
+# scripts/perf/profile.mjs; PERF_PROFILE_DIR is the run's output folder.
+services:
+  app-perf:
+    command:
+      - node
+      - --cpu-prof
+      - --cpu-prof-dir=/prof
+      - --import
+      - /app/perf/preload.mjs
+      - dist/app/main.js
+    environment:
+      PERF_PRELOAD: profile
+      PERF_RECORD_DIR: /prof
+    volumes:
+      - ./perf:/app/perf:ro
+      - ${PERF_PROFILE_DIR:?set by scripts/perf/profile.mjs}:/prof

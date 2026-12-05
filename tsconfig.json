@@ -13,7 +13,16 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "noEmit": true
+    // Tests import the perf scripts (scripts/perf/*.mjs) and get their
+    // JSDoc types; the scripts themselves are not type-checked.
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    // Workspace packages resolve to their TypeScript sources (the
+    // "source" export condition), so typecheck, tests and
+    // dependency-cruiser work before anything is built (spec 05 FR-9).
+    "customConditions": ["source"]
   },
-  "include": ["src", "test", "*.config.ts"]
+  "include": ["src", "packages", "test", "*.config.ts", "vitest.shared.ts"],
+  "exclude": ["**/dist"]
 }

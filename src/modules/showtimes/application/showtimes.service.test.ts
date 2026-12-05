@@ -25,6 +25,7 @@ function setup() {
   const repository: ShowtimesRepository = {
     listFutureByMovie,
     getByIds: (ids) => Promise.resolve(rows.filter((r) => ids.includes(r.id))),
+    getById: (id) => Promise.resolve(rows.find((r) => r.id === id) ?? null),
   };
   const movies = {
     getByIds: vi.fn((ids: readonly string[]) =>
@@ -82,5 +83,17 @@ describe('showtimes service', () => {
     });
     expect(movies.getByIds).toHaveBeenCalledTimes(1);
     expect(seats.getHallsByIds).toHaveBeenCalledTimes(1);
+  });
+
+  it('getSlot returns id, start and hall without asking movies or seats (FR-10)', async () => {
+    const { service, movies, seats } = setup();
+    expect(await service.getSlot('other')).toEqual({
+      id: 'other',
+      startsAt: at(5),
+      hallId: 'h2',
+    });
+    expect(await service.getSlot('nope')).toBeNull();
+    expect(movies.getByIds).not.toHaveBeenCalled();
+    expect(seats.getHallsByIds).not.toHaveBeenCalled();
   });
 });

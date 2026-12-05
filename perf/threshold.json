@@ -1,0 +1,6 @@
+{
+  "scenario": "premiere",
+  "endpoint": "POST /bookings",
+  "status": "all",
+  "baseline": "docs/perf/baseline/report.json"
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isUuid } from '../../src/shared/kernel/uuid.js';
+import { isUuid } from '@cinema/kernel';
 
 describe('isUuid', () => {
   it.each([

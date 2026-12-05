@@ -1,0 +1,19 @@
+{
+  "name": "@cinema/kernel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plain types and helpers shared by every module: no dependencies, no state",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  }
+}
