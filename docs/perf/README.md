@@ -8,7 +8,14 @@ Spec 05, ADR-0008. Numbers come from:
 - `baseline/explain.md` — the plans of the capture visit;
 - `staging/report.md` — the read-only control run on staging (`d71023f`).
 
-The three local SHAs differ only by commits of reports in `docs/perf/`, so they measure the same code. All latencies are in ms; "(a–b)" is the spread over the repeats.
+After the baseline, with the same command and data model (FR-11):
+
+- `after-move/` — after the move of `bookings` into `@cinema/bookings`, before any fix (load on `3b38b80`);
+- `after-lean-port/` — the lean `ShowtimesPort.getSlot` alone (ai/22, load on `454b3de`); its files say `--out=docs/perf/after-fix`, because the folder was renamed when the threshold was missed;
+- `after-fix-run1/` — the first load run with prepared statements (ai/23, load on `bb1e926`), kept because its writes at 50 users were disturbed (see the audit);
+- `after-fix/` — the load run of the final code on `62b8259`, with the profiles and the plans of the same code.
+
+The three local baseline SHAs differ only by commits of reports in `docs/perf/`, so they measure the same code; the same holds for the after runs of each step. All latencies are in ms; "(a–b)" is the spread over the repeats.
 
 ## The baseline in short
 
@@ -111,13 +118,58 @@ The lean port alone did not meet the threshold (`after-lean-port/`, against `aft
 - the logging is small: pino is 0.14 s and the synchronous stdout write (`writeFileUtf8`) about 0.18 s of the run's 10.7 s CPU;
 - `drizzle-orm` is the largest CPU item, 2.07 s of 10.7 s, most of it building SQL on every call (`is` 0.52 s, `buildQueryFromSourceParams` 0.30 s). A prepared statement is built once and then only gets its values, and it is also parsed and planned once per connection on the server (bottleneck 3).
 
+## Results after the move and after the fix (AC-9)
+
+At 50 virtual users, median of 3 repeats (spread in brackets only where it matters); the tolerance is the baseline's (spec 05).
+
+| Endpoint, 50 users          | Measure | Baseline | After the move | After the fix | Tolerance |
+| --------------------------- | ------- | -------- | -------------- | ------------- | --------- |
+| `GET /movies`               | p95     | 6.87     | 6.78           | 6.57          | 1.01      |
+| `GET /movies/:id/showtimes` | p95     | 7.71     | 7.68           | 7.67          | 0.88      |
+| `GET /showtimes/:id/seats`  | p50     | 5.75     | 5.68           | **3.44**      | 0.66      |
+| `GET /showtimes/:id/seats`  | p95     | 8.57     | 8.33           | **5.79**      | 1.39      |
+| `POST /bookings`            | p50     | 13.39    | 13.11          | **8.98**      | 3.24      |
+| `POST /bookings`            | p95     | 23.51    | 19.28          | 14.64         | 29.35     |
+| `POST /bookings/:id/cancel` | p95     | 23.60    | 17.71          | 12.81         | 27.21     |
+| `GET /me/bookings`          | p95     | 11.60    | 10.91          | **9.51**      | 1.74      |
+
+None of the 18 values (p50, p95 and requests per second of 6 endpoints) is worse than the baseline by more than the tolerance, after the move or after the fix; requests per second are the same in all runs (the scenario sets the rate). Bold: better by more than the tolerance.
+
+The premiere, `POST /bookings`, all responses, median of 3 runs:
+
+| Run                               | p50   | p95                        | p99   | 5th premiere sold out after |
+| --------------------------------- | ----- | -------------------------- | ----- | --------------------------- |
+| Baseline                          | 291.1 | 369.6 (348.5–379.9)        | 392.4 | 10.7–11.3 s                 |
+| After the move                    | 254.5 | 363.6 (324.1–410.4)        | 390.8 | 9.6–10.3 s                  |
+| Lean port only                    | 276.9 | 395.1 (358.1–416.5)        | 463.8 | 9.1–10.2 s                  |
+| After the fix, first run          | 222.3 | **305.4** (291.7–314.4)    | 345.1 | 7.5–8.1 s                   |
+| After the fix (`after-fix/`)      | 233.5 | **330.9** (311.2–379.6)    | 368.8 | 7.9–9.3 s                   |
+| Threshold (`perf/threshold.json`) |       | below 369.6 − 37.0 = 332.6 |       |                             |
+
+Both runs of the final code meet the threshold, and `make load` passed its check in both. The margin of the second run is small (1.7 ms), so the claim rests on both runs together: 5 of their 6 premiere runs are below 332.6, from 291.7 to 330.9; the one above (379.6) started while the host was already 28.7 % busy, against 4–10 % before the other runs.
+
+Memory doesn't change: in the typical profile RSS 118.1–126.1 MB (median 121.9) at the baseline and 117.0–125.2 MB (median 121.6) after the fix.
+
 ## Audit (AC-10)
 
-Filled in after `after-move/` and `after-fix/`.
+Every conclusion of the baseline against the after numbers.
 
-| Conclusion                                            | After the move | After the fix | Confirmed? |
-| ----------------------------------------------------- | -------------- | ------------- | ---------- |
-| Typical load doesn't saturate; the move costs nothing |                |               |            |
-| The peak's latency is the pool queue, not locks       |                |               |            |
-| Fewer statements per request shorten the queue        |                |               |            |
-| CPU goes to the ORM and logging, not our code         |                |               |            |
+| Conclusion (baseline)                                                          | After the move                                                                      | After the fix                                                                                                                                                                                         | Confirmed?                                                                                                                        |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Typical load doesn't saturate, and the move into a library costs nothing       | all 18 values within the tolerance; at most 2 requests ever waited for a connection | all 18 within the tolerance, 6 better by more; CPU 27.1 % -> 24.2 % of one CPU; at most 7 requests ever waited for a connection                                                                       | Yes                                                                                                                               |
+| 1. At the peak the latency is the queue for pool connections, not row locks    | premiere profile: connection wait p50 102.3, locks 2.0 % of session time            | connection wait p50 106.8, locks 1.1 %; the queue is still there (98.5 requests waiting on average), the latency fell because each request costs less CPU                                             | Yes                                                                                                                               |
+| 1a. Fewer statements and connection acquisitions per request shorten the queue | no change (3.7 acquisitions per request)                                            | lean port alone: 3.73 -> 2.57 acquisitions per request and +24 % throughput, but premiere p95 395.1, not better; the queue got shorter only after CPU per request fell                                | **Partly.** Fewer acquisitions alone raised throughput, not the booking's latency: a booking still takes 2, and Node is CPU-bound |
+| 2. CPU per request goes to the ORM, not to our code                            | Drizzle 0.683 ms per request at the premiere, `bookings` 0.125                      | prepared statements: Drizzle 0.720 -> 0.259 ms per request at the premiere, 0.617 -> 0.347 in the typical run; `bookings` 0.108; premiere p95 below the threshold                                     | Yes, and it was the lever that moved the peak                                                                                     |
+| 2a. … and to synchronous logging                                               | pino 0.076 ms per request                                                           | pino 0.046 ms per request; the synchronous stdout write about 0.18 s of 10.7 s CPU. Most of the "native writes" of the baseline (14 %) were socket writes to PostgreSQL, not logging                  | **No.** Logging is small; it was not changed                                                                                      |
+| 3. Chatty cross-module lookups                                                 | the same 5 / 10 / 9 statements                                                      | 3 / 8 / 7 statements (seat map / booking / cancellation), checked by a test; seat map p50 5.75 -> 3.44 and p95 8.57 -> 5.79 at 50 users                                                               | Yes                                                                                                                               |
+| 3a. … each statement planned from scratch                                      | —                                                                                   | prepared statements are parsed and planned once per connection; `perf:explain` replans every statement, so the planning saved is not measured on its own, only together with the CPU saved in Drizzle | Not measured separately                                                                                                           |
+| The weakest module is `bookings` (FR-7)                                        | the move alone changes no number, as expected                                       | the paths that broke at the peak are `bookings`' seat map and booking; the fix is in its port (`getSlot`) and in the statements of its path                                                           | Yes                                                                                                                               |
+| Noted: `GET /me/bookings` runs its `array_agg` subquery once per booking       | unchanged                                                                           | unchanged (p95 9.51 at 50 users, the query is the same)                                                                                                                                               | Still open, not fixed                                                                                                             |
+| Noted: the tail of `GET /movies` grows with load                               | p99 30.7 / 33.8 / 80.4 at 10 / 50 / 100 users                                       | p99 34.4 / 36.3 / 130.1; its statements are not prepared                                                                                                                                              | Still open; p99 at 100 users is worse, outside AC-9                                                                               |
+| Noted: `booking_showtime_id_idx` serves no query of the visit                  | —                                                                                   | still unused by the plans in `after-fix/explain.md`                                                                                                                                                   | Still open                                                                                                                        |
+
+What the audit changed in my understanding:
+
+- **The first fix was right about the cause and wrong about the lever.** The lean port removed what the baseline pointed at (2 statements per request, a third of the acquisitions), and the numbers show it did what it should: less CPU, more throughput. But with 100 virtual users and a CPU-bound process, the latency of a booking is set by how much CPU every request costs, not by how many times it queues. Prepared statements cut that cost, and only then did the peak's p95 fall.
+- **Logging was overestimated.** I had counted all native writes as logging; the profile after the fix splits them: most are writes to PostgreSQL's socket.
+- **A measurement can be wrong because of the machine.** The first after-fix run (`after-fix-run1/`) had writes at 50 users with p95 about 100 ms in repeats 2 and 3 (15.4 in repeat 1), while reads were normal. An A/B run of the after-move code an hour later on the same machine was clean (p95 19–30), so the cause looked like the code. A separate investigation (ai/24) could not reproduce it in 9 profiles across 4 commits; it found stalls of PostgreSQL's WAL flush (several COMMITs ending at the same instant, also on the after-move code) and another project's containers running and memory close to full. Rerun with those stopped, the same code gave p95 14.4–15.2 in all repeats (`after-fix/`). PostgreSQL's log of the disturbed run has no deadlocks and no errors, so it was not retries. Earlier in the day, a profile on battery power ran at half the speed (7.6 ms CPU per request against 3.5). Both runs are kept, and only runs on a quiet machine on mains power count.
